@@ -8,13 +8,15 @@ public import SetModel.SetTheory.Choice
 * `x ≼ᶜ y`: there is an injection from `x` to `y`;
 * `SizeLt x κ`: `x` injects into an element of the ordinal `κ`, which for a cardinal `κ` says that
   `x` has size less than `κ`;
-* `IsCard`, `IsReg`, `IsStrongLimit`, `IsInacc`: cardinals, infinite regular cardinals, strong limits
-  and inaccessible cardinals;
+* `IsCard`, `IsReg`, `IsStrongLimit`, `IsInacc`: cardinals, infinite regular cardinals, strong
+  limits and inaccessible cardinals;
 * `IsOmega1 κ`: `κ` is the first uncountable ordinal;
-* `exists_hartogs`: in a model of ZF, for every set there is a cardinal that does not inject into it.
+* `exists_hartogs`: in a model of ZF, for every set there is a cardinal that does not inject into
+  it.
 
-In a model of ZFC every set has a cardinal (`exists_card`) and an image of a set is no larger than the set (`repl_leC`). In a model of ZF this holds
-for ordinals (`IsOrd.exists_card`, `repl_leC_of_leC_ord`).
+In a model of ZFC every set has a cardinal (`exists_card`) and an image of a set is no larger than
+the set (`repl_leC`). In a model of ZF this holds for ordinals (`IsOrd.exists_card`,
+`repl_leC_of_leC_ord`).
 -/
 
 @[expose] public section
@@ -36,7 +38,8 @@ def IsInj (f x y : V) : Prop :=
 @[defn] protected theorem DP.isInj {f g h : (Fin n → V) → V} (hf : DT f) (hg : DT g) (hh : DT h) :
     DP fun c => IsInj (f c) (g c) (h c) :=
   DP.comp₃ (P := IsInj) ((by prove_def : DP fun c : Fin 3 → V => IsFunc (c 0) (c 1) (c 2) ∧
-    ∀ a, ∀ b, a ∈ c 1 → b ∈ c 1 → app (c 0) a = app (c 0) b → a = b).congr fun _ => Iff.rfl) hf hg hh
+    ∀ a, ∀ b, a ∈ c 1 → b ∈ c 1 → app (c 0) a = app (c 0) b → a = b).congr fun _ =>
+      Iff.rfl) hf hg hh
 
 /-- `x` injects into `y`. -/
 def LeC (x y : V) : Prop := ∃ f, IsInj f x y
@@ -105,49 +108,60 @@ theorem LeC.trans {x y z : V} (h : x ≼ᶜ y) (h' : y ≼ᶜ z) : x ≼ᶜ z :=
   exact leC_of (F := fun a => app g (app f a)) (fun a ha => hg.app_mem (hf.app_mem ha))
     fun a b ha hb h => hf' a b ha hb (hg' _ _ (hf.app_mem ha) (hf.app_mem hb) h)
 
-/-- The image of a set of ordinals, or of a set that injects into an ordinal, under a definable operation is no larger than the set. -/
-theorem repl_leC_of_leC_ord {x α : V} (hα : IsOrd α) (hx : x ≼ᶜ α) {F : V → V} (hF : DT fun c : Fin 1 → V => F (c 0) := by prove_def) :
-    repl x F ≼ᶜ x := by
+/-- The image of a set of ordinals, or of a set that injects into an ordinal, under a definable
+operation is no larger than the set. -/
+theorem repl_leC_of_leC_ord {x α : V} (hα : IsOrd α) (hx : x ≼ᶜ α) {F : V → V}
+    (hF : DT fun c : Fin 1 → V => F (c 0) := by prove_def) : repl x F ≼ᶜ x := by
   have hF' : ∀ {n : ℕ} {f : (Fin n → V) → V}, DT f → DT fun c => F (f c) := fun hf =>
     hF.subst (t := fun _ => _) fun _ => hf
   obtain ⟨i, hi, hinj⟩ := hx
-  obtain ⟨g, -, hg⟩ := exists_fn_ord (R := fun z ξ => ∃ a, a ∈ x ∧ app i a = ξ ∧ F a = z) (repl x F) fun z hz => by
+  obtain ⟨g, -, hg⟩ := exists_fn_ord (R := fun z ξ => ∃ a, a ∈ x ∧ app i a = ξ ∧ F a = z)
+      (repl x F) fun z hz => by
     obtain ⟨a, ha, rfl⟩ := (mem_repl hF).1 hz
     exact ⟨app i a, hα.mem (hi.app_mem ha), a, ha, rfl, rfl⟩
-  obtain ⟨h, -, hh⟩ := exists_fn_of_unique (R := fun z a => a ∈ x ∧ app i a = app g z) (repl x F) (fun z hz => by
+  obtain ⟨h, -, hh⟩ := exists_fn_of_unique (R := fun z a => a ∈ x ∧ app i a = app g z) (repl x F)
+      (fun z hz => by
     obtain ⟨-, ⟨a, ha, h1, -⟩, -⟩ := hg z hz
     exact ⟨a, ha, h1⟩) fun z _ a b h1 h2 => hinj a b h1.1 h2.1 (h1.2.trans h2.2.symm)
   have key : ∀ z, z ∈ repl x F → F (app h z) = z := fun z hz => by
     obtain ⟨-, ⟨a, ha, h1, h2⟩, -⟩ := hg z hz
     obtain ⟨h3, h4⟩ := hh z hz
     rwa [hinj _ _ h3 ha (h4.trans h1.symm)]
-  exact leC_of (F := app h) (fun z hz => (hh z hz).1) fun z w hz hw h1 => by rw [← key z hz, h1, key w hw]
+  exact leC_of (F := app h) (fun z hz => (hh z hz).1) fun z w hz hw h1 => by
+    rw [← key z hz, h1, key w hw]
 
 /-- A set that some function maps an ordinal onto is no larger than the ordinal. -/
 theorem leC_of_surj_ord {α y : V} (hα : IsOrd α) {F : V → V} (h : ∀ b, b ∈ y → ∃ a, a ∈ α ∧ F a = b)
     (hF : DT fun c : Fin 1 → V => F (c 0) := by prove_def) : y ≼ᶜ α :=
   (leC_of_subset fun b hb => by
-    obtain ⟨a, ha, rfl⟩ := h b hb; exact mem_repl_of_mem ha hF).trans (repl_leC_of_leC_ord hα (.refl α) hF)
+    obtain ⟨a, ha, rfl⟩ := h b hb
+    exact mem_repl_of_mem ha hF).trans (repl_leC_of_leC_ord hα (.refl α) hF)
 
 /-- A set that a definable operation on `x` maps onto is no larger than the power set of `x`. -/
 theorem leC_power_of_surj {x y : V} {F : V → V} (h : ∀ b, b ∈ y → ∃ a, a ∈ x ∧ F a = b)
     (hF : DT fun c : Fin 1 → V => F (c 0) := by prove_def) : y ≼ᶜ power x := by
   have hF' : ∀ {n : ℕ} {f : (Fin n → V) → V}, DT f → DT fun c => F (f c) := fun hf =>
     hF.subst (t := fun _ => _) fun _ => hf
-  refine leC_of (F := fun b => sep x fun a => F a = b) (fun b _ => mem_power.2 fun a ha => ((mem_sep).1 ha).1) fun b b' hb _ h1 => ?_
+  refine leC_of (F := fun b => sep x fun a => F a = b)
+    (fun b _ => mem_power.2 fun a ha => ((mem_sep).1 ha).1) fun b b' hb _ h1 => ?_
   obtain ⟨a, ha, rfl⟩ := h b hb
   exact ((mem_sep).1 (h1 ▸ (mem_sep).2 ⟨ha, rfl⟩ : a ∈ sep x fun a => F a = b')).2
 
-/-- A function that chooses, for every element of `a`, a related element of a set that injects into an ordinal. -/
-theorem exists_fn_of_leC_ord {S α : V} (hα : IsOrd α) (hS : S ≼ᶜ α) {R : V → V → Prop} (a : V) (h : ∀ x, x ∈ a → ∃ y, y ∈ S ∧ R x y)
+/-- A function that chooses, for every element of `a`, a related element of a set that injects into
+an ordinal. -/
+theorem exists_fn_of_leC_ord {S α : V} (hα : IsOrd α) (hS : S ≼ᶜ α) {R : V → V → Prop} (a : V)
+    (h : ∀ x, x ∈ a → ∃ y, y ∈ S ∧ R x y)
     (hR : DP fun c : Fin 2 → V => R (c 0) (c 1) := by prove_def) :
     ∃ g : V, IsFn g a ∧ ∀ x, x ∈ a → app g x ∈ S ∧ R x (app g x) := by
-  have hR' : ∀ {n : ℕ} {f g : (Fin n → V) → V}, DT f → DT g → DP fun c => R (f c) (g c) := fun hf hg => DP.comp₂ hR hf hg
+  have hR' : ∀ {n : ℕ} {f g : (Fin n → V) → V}, DT f → DT g → DP fun c => R (f c) (g c) :=
+    fun hf hg => DP.comp₂ hR hf hg
   obtain ⟨i, hi, hinj⟩ := hS
-  obtain ⟨g, -, hg⟩ := exists_fn_ord (R := fun x ξ => ∃ y, y ∈ S ∧ app i y = ξ ∧ R x y) a fun x hx => by
+  obtain ⟨g, -, hg⟩ :=
+      exists_fn_ord (R := fun x ξ => ∃ y, y ∈ S ∧ app i y = ξ ∧ R x y) a fun x hx => by
     obtain ⟨y, hy, h1⟩ := h x hx
     exact ⟨app i y, hα.mem (hi.app_mem hy), y, hy, rfl, h1⟩
-  obtain ⟨f, hf, h1⟩ := exists_fn_of_unique (R := fun x y => y ∈ S ∧ app i y = app g x) a (fun x hx => by
+  obtain ⟨f, hf, h1⟩ := exists_fn_of_unique (R := fun x y => y ∈ S ∧ app i y = app g x) a
+      (fun x hx => by
     obtain ⟨-, ⟨y, hy, h1, -⟩, -⟩ := hg x hx
     exact ⟨y, hy, h1⟩) fun x _ y z h1 h2 => hinj y z h1.1 h2.1 (h1.2.trans h2.2.symm)
   refine ⟨f, hf, fun x hx => ⟨(h1 x hx).1, ?_⟩⟩
@@ -160,9 +174,11 @@ theorem leC_of_bij {x y : V} {F : V → V} (h : ∀ b, b ∈ y → ∃ a, a ∈ 
     (hF : DT fun c : Fin 1 → V => F (c 0) := by prove_def) : y ≼ᶜ x := by
   have hF' : ∀ {n : ℕ} {f : (Fin n → V) → V}, DT f → DT fun c => F (f c) := fun hf =>
     hF.subst (t := fun _ => _) fun _ => hf
-  obtain ⟨g, -, hg⟩ := exists_fn_of_unique (R := fun b a => a ∈ x ∧ F a = b) y h fun b _ a a' h1 h2 =>
+  obtain ⟨g, -, hg⟩ :=
+      exists_fn_of_unique (R := fun b a => a ∈ x ∧ F a = b) y h fun b _ a a' h1 h2 =>
     hinj a a' h1.1 h2.1 (h1.2.trans h2.2.symm)
-  exact leC_of (F := app g) (fun b hb => (hg b hb).1) fun b b' hb hb' h1 => by rw [← (hg b hb).2, h1, (hg b' hb').2]
+  exact leC_of (F := app g) (fun b hb => (hg b hb).1) fun b b' hb hb' h1 => by
+    rw [← (hg b hb).2, h1, (hg b' hb').2]
 
 theorem prod_leC {x x' y y' : V} (h : x ≼ᶜ x') (h' : y ≼ᶜ y') : prod x y ≼ᶜ prod x' y' := by
   obtain ⟨f, hf, hfi⟩ := h
@@ -203,12 +219,16 @@ theorem SizeLt.mono {x y κ : V} (h : x ≼ᶜ y) (hy : SizeLt y κ) : SizeLt x 
 /-- An ordinal has a cardinal: the least ordinal into which it injects. -/
 theorem IsOrd.exists_card {α : V} (hα : IsOrd α) : ∃ κ, IsCard κ ∧ κ ⊆ α ∧ α ≼ᶜ κ := by
   obtain ⟨κ, hκ, h1, hmin⟩ := hα.exists_least (P := fun κ => α ≼ᶜ κ) (.refl α)
-  exact ⟨κ, ⟨hκ, fun β hβ h => hmin β hβ (h1.trans h)⟩, (hα.not_mem_iff hκ).1 fun h => hmin α h (.refl α), h1⟩
+  exact ⟨κ, ⟨hκ, fun β hβ h => hmin β hβ (h1.trans h)⟩,
+    (hα.not_mem_iff hκ).1 fun h => hmin α h (.refl α), h1⟩
 
-/-- An ordinal that injects into `x` is determined by the images of its elements under the injection. -/
-private theorem subset_of_images {x α β f g : V} (hα : IsOrd α) (hβ : IsOrd β) (hf : IsInj f α x) (hg : IsInj g β x)
-    (h : repl α (fun ξ => repl ξ (app f)) = repl β fun ξ => repl ξ (app g)) : α ⊆ β := by
-  have him : ∀ {γ i : V}, IsOrd γ → IsInj i γ x → ∀ ξ η, ξ ∈ γ → η ∈ γ → repl ξ (app i) ⊆ repl η (app i) → ξ ⊆ η :=
+/-- An ordinal that injects into `x` is determined by the images of its elements under the
+injection. -/
+private theorem subset_of_images {x α β f g : V} (hα : IsOrd α) (hβ : IsOrd β) (hf : IsInj f α x)
+    (hg : IsInj g β x) (h : repl α (fun ξ => repl ξ (app f)) = repl β fun ξ => repl ξ (app g)) :
+    α ⊆ β := by
+  have him : ∀ {γ i : V},
+      IsOrd γ → IsInj i γ x → ∀ ξ η, ξ ∈ γ → η ∈ γ → repl ξ (app i) ⊆ repl η (app i) → ξ ⊆ η :=
     fun hγ hi ξ η hξ hη h1 z hz => by
       obtain ⟨w, hw, h2⟩ := (mem_repl).1 (h1 _ (mem_repl_of_mem hz))
       rwa [hi.2 z w (hγ.trans hz hξ) (hγ.trans hw hη) h2]
@@ -217,30 +237,37 @@ private theorem subset_of_images {x α β f g : V} (hα : IsOrd α) (hβ : IsOrd
     exact mem_repl_of_mem (h1 w hw)
   have key : ∀ ξ, ξ ∈ α → ξ ∈ β ∧ repl ξ (app f) = repl ξ (app g) := by
     intro ξ hξ
-    refine mem_induction (P := fun ξ => ξ ∈ α → ξ ∈ β ∧ repl ξ (app f) = repl ξ (app g)) (by prove_def) (fun ξ ih hξ => ?_) ξ hξ
+    refine mem_induction (P := fun ξ => ξ ∈ α → ξ ∈ β ∧ repl ξ (app f) = repl ξ (app g))
+      (by prove_def) (fun ξ ih hξ => ?_) ξ hξ
     have hξo := hα.mem hξ
     obtain ⟨ζ, hζ, h1⟩ := (mem_repl).1 (h ▸ mem_repl_of_mem (F := fun ξ => repl ξ (app f)) hξ)
     have hζo := hβ.mem hζ
     rcases hξo.trichotomy hζo with h2 | rfl | h2
     · have hξβ := hβ.trans h2 hζ
-      obtain ⟨η, hη, h3⟩ := (mem_repl).1 (h.symm ▸ mem_repl_of_mem (F := fun ξ => repl ξ (app g)) hξβ)
+      obtain ⟨η, hη, h3⟩ :=
+        (mem_repl).1 (h.symm ▸ mem_repl_of_mem (F := fun ξ => repl ξ (app g)) hξβ)
       have h4 : η ⊆ ξ := him hα hf η ξ hη hξ (h3 ▸ h1 ▸ hmono (hζo.1 ξ h2))
       rcases ((hα.mem hη).subset_iff hξo).1 h4 with h5 | rfl
       · have h6 := (ih η h5 hη).2
-        exact (mem_irrefl η (him hβ hg ξ η hξβ (ih η h5 hη).1 (by rw [h3, h6]; exact Subset.refl _) η h5)).elim
+        exact (mem_irrefl η (him hβ hg ξ η hξβ (ih η h5 hη).1 (by rw [h3, h6]; exact Subset.refl _)
+          η h5)).elim
       · exact ⟨hξβ, h3.symm⟩
     · exact ⟨hζ, h1⟩
     · have h3 := (ih ζ h2 (hα.trans h2 hξ)).2
-      exact (mem_irrefl ζ (him hα hf ξ ζ hξ (hα.trans h2 hξ) (by rw [h1, h3]; exact Subset.refl _) ζ h2)).elim
+      exact (mem_irrefl ζ (him hα hf ξ ζ hξ (hα.trans h2 hξ) (by rw [h1, h3]; exact Subset.refl _)
+        ζ h2)).elim
   exact fun ξ hξ => (key ξ hξ).1
 
-/-- **Hartogs.** For every set there is a cardinal that does not inject into it. An ordinal `α` with an injection `f` into `x` is determined by the
-set of the `f[ξ]` for `ξ ∈ α`, so that the ordinals that inject into `x` form a set. -/
+/-- **Hartogs.** For every set there is a cardinal that does not inject into it. An ordinal `α` with
+an injection `f` into `x` is determined by the set of the `f[ξ]` for `ξ ∈ α`, so that the ordinals
+that inject into `x` form a set. -/
 theorem exists_hartogs (x : V) : ∃ κ : V, IsCard κ ∧ ∀ α, α ∈ κ ↔ IsOrd α ∧ α ≼ᶜ x := by
-  obtain ⟨μ, hμ⟩ := IsZF.replacement (fun S α => IsOrd α ∧ ∃ f, IsInj f α x ∧ S = repl α fun ξ => repl ξ (app f)) (by prove_def)
-    (power (power x)) (by
+  obtain ⟨μ, hμ⟩ :=
+    IsZF.replacement (fun S α => IsOrd α ∧ ∃ f, IsInj f α x ∧ S = repl α fun ξ => repl ξ (app f))
+      (by prove_def) (power (power x)) (by
       rintro S - α β ⟨h1, f, h2, rfl⟩ ⟨h3, g, h4, h5⟩
-      exact Subset.antisymm (subset_of_images h1 h3 h2 h4 h5) (subset_of_images h3 h1 h4 h2 h5.symm))
+      exact Subset.antisymm (subset_of_images h1 h3 h2 h4 h5)
+        (subset_of_images h3 h1 h4 h2 h5.symm))
   have hmem : ∀ α, α ∈ μ ↔ IsOrd α ∧ α ≼ᶜ x := fun α => by
     rw [hμ]
     constructor
@@ -299,8 +326,9 @@ theorem IsReg.isCard {κ : V} (h : IsReg κ) : IsCard κ := by
 /-- `ω` is regular: a function from a natural number to `ω` is bounded. -/
 theorem isReg_omega : IsReg (omega : V) := by
   refine ⟨isLim_omega, fun k hk f hf => ?_⟩
-  refine omega_induction (P := fun n => n ⊆ k → ∃ β, β ∈ (omega : V) ∧ ∀ ξ, ξ ∈ n → app f ξ ∈ β) (by prove_def)
-    (fun _ => ⟨∅, empty_mem_omega, fun ξ hξ => (notMem_empty ξ hξ).elim⟩) (fun n _ ih hn => ?_) hk (Subset.refl k)
+  refine omega_induction (P := fun n => n ⊆ k → ∃ β, β ∈ (omega : V) ∧ ∀ ξ, ξ ∈ n → app f ξ ∈ β)
+    (by prove_def) (fun _ => ⟨∅, empty_mem_omega, fun ξ hξ => (notMem_empty ξ hξ).elim⟩)
+    (fun n _ ih hn => ?_) hk (Subset.refl k)
   obtain ⟨β, hβ, h⟩ := ih fun ξ hξ => hn ξ (mem_succ.2 (.inl hξ))
   have h1 := hf.app_mem (hn n (mem_succ.2 (.inr rfl)))
   have hO := isOrd_omega.mem hβ
@@ -333,8 +361,8 @@ theorem repl_leC (x : V) {F : V → V} (hF : DT fun c : Fin 1 → V => F (c 0) :
     fun z hz => by
       obtain ⟨a, ha, rfl⟩ := (mem_repl hF).1 hz
       exact hg _ (fun w hw => ((hmem _ w).1 hw).1) (nonempty_iff.2 ⟨a, (hmem _ a).2 ⟨ha, rfl⟩⟩)
-  refine leC_of (F := fun z => app g (sep x fun a => F a = z)) (fun z hz => ((hmem _ _).1 (key z hz)).1)
-    fun z w hz hw h => ?_
+  refine leC_of (F := fun z => app g (sep x fun a => F a = z))
+    (fun z hz => ((hmem _ _).1 (key z hz)).1) fun z w hz hw h => ?_
   rw [← ((hmem _ _).1 (key z hz)).2, ← ((hmem _ _).1 (key w hw)).2]
   exact congrArg F h
 

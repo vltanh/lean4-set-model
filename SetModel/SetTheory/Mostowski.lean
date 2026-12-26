@@ -28,7 +28,8 @@ theorem exists_collapse {S : V} {R : V → V → Prop} (hR : DP fun c : Fin 2 �
   have hW : ∀ α x, x ∈ W α ↔ x ∈ S ∧ ∀ y, y ∈ S → R y x → ∃ β, β ∈ α ∧ y ∈ W β := fun α x => by
     change x ∈ recV _ α ↔ _
     rw [recV_eq, mem_sep]
-    refine and_congr_right fun _ => forall_congr' fun y => forall_congr' fun _ => forall_congr' fun _ =>
+    refine and_congr_right fun _ =>
+        forall_congr' fun y => forall_congr' fun _ => forall_congr' fun _ =>
       exists_congr fun β => and_congr_right fun hβ => ?_
     rw [app_lam hβ]
   have hWd : ∀ {n : ℕ} {f : (Fin n → V) → V}, DT f → DT fun c => W (f c) := fun hf => by prove_def
@@ -36,15 +37,18 @@ theorem exists_collapse {S : V} {R : V → V → Prop} (hR : DP fun c : Fin 2 �
     by_contra hcon
     push Not at hcon
     obtain ⟨x₀, hx₀, h0⟩ := hcon
-    obtain ⟨x, hx, hmin⟩ := hwf (sep S fun x => ∀ α, IsOrd α → x ∉ W α) (fun x hx => ((mem_sep).1 hx).1)
-      ⟨x₀, (mem_sep).2 ⟨hx₀, h0⟩⟩
+    obtain ⟨x, hx, hmin⟩ :=
+      hwf (sep S fun x => ∀ α, IsOrd α → x ∉ W α) (fun x hx => ((mem_sep).1 hx).1)
+        ⟨x₀, (mem_sep).2 ⟨hx₀, h0⟩⟩
     obtain ⟨hxS, hx⟩ := (mem_sep).1 hx
-    obtain ⟨a, ha, ha'⟩ := exists_fn_ord (R := fun y α => y ∈ W α) (sep S fun y => R y x) fun y hy => by
+    obtain ⟨a, ha, ha'⟩ :=
+        exists_fn_ord (R := fun y α => y ∈ W α) (sep S fun y => R y x) fun y hy => by
       obtain ⟨hyS, hyx⟩ := (mem_sep).1 hy
       by_contra h
       push Not at h
       exact hmin y ((mem_sep).2 ⟨hyS, h⟩) hyx
-    refine hx (bigU (sep S fun y => R y x) fun y => succ (app a y)) ?_ ((hW _ _).2 ⟨hxS, fun y hy hyx => ?_⟩)
+    refine hx (bigU (sep S fun y => R y x) fun y => succ (app a y))
+      ?_ ((hW _ _).2 ⟨hxS, fun y hy hyx => ?_⟩)
     · rw [bigU]
       refine isOrd_sUnion fun w hw => ?_
       obtain ⟨y, hy, rfl⟩ := (mem_repl).1 hw
@@ -59,7 +63,8 @@ theorem exists_collapse {S : V} {R : V → V → Prop} (hR : DP fun c : Fin 2 �
     obtain ⟨β, hβ, h5⟩ := ((hW _ _).1 h2).2 y hy hyx
     exact h3.mem_of_subset_of_mem h1 (((h1.mem hβ).not_mem_iff h3).1 fun h => h4 β h h5) hβ
   -- recursion along the rank
-  let C : V → V := recV fun α r => lam S fun x => repl (sep S fun y => R y x) fun y => app (app r (app w y)) y
+  let C : V → V := recV fun α r =>
+    lam S fun x => repl (sep S fun y => R y x) fun y => app (app r (app w y)) y
   have hCd : ∀ {n : ℕ} {f : (Fin n → V) → V}, DT f → DT fun c => C (f c) := fun hf => by prove_def
   refine ⟨lam S fun x => app (C (app w x)) x, fun x hx z => ?_⟩
   rw [app_lam hx, show C (app w x) = _ from recV_eq _, app_lam hx, mem_repl]

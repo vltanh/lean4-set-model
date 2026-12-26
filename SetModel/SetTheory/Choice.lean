@@ -5,9 +5,12 @@ public import SetModel.SetTheory.Ordinals
 /-!
 # Choice functions and well-orderings
 
-* `exists_enum_of_pick`: in a model of ZF, a set is listed by an ordinal, in the order given by a function that picks elements of its subsets.
-* `exists_fn_of_unique`, `exists_fn_ord`: in a model of ZF, a definable relation has a selector when its values are unique or are ordinals.
-* `exists_choice`: in a model of ZFC, every set `a` has a function that picks an element of every nonempty subset.
+* `exists_enum_of_pick`: in a model of ZF, a set is listed by an ordinal, in the order given by a
+  function that picks elements of its subsets.
+* `exists_fn_of_unique`, `exists_fn_ord`: in a model of ZF, a definable relation has a selector when
+  its values are unique or are ordinals.
+* `exists_choice`: in a model of ZFC, every set `a` has a function that picks an element of every
+  nonempty subset.
 * `exists_ordinal_enum`: in a model of ZFC, every set is the injective image of an ordinal.
 -/
 
@@ -23,11 +26,12 @@ section ZF
 
 variable [IsZF V]
 
-/-- A set `a` is listed without repetitions by an ordinal, when a definable function `G` picks an element of every nonempty subset of
-`a`: the entry with the index `β` is the one that `G` picks among the elements that are not listed before. -/
+/-- A set `a` is listed without repetitions by an ordinal, when a definable function `G` picks an
+element of every nonempty subset of `a`: the entry with the index `β` is the one that `G` picks
+among the elements that are not listed before. -/
 theorem exists_enum_of_pick (a : V) {G : V → V} (hg : ∀ x, x ⊆ a → x ≠ ∅ → G x ∈ x)
-    (hG : DT fun c : Fin 1 → V => G (c 0) := by prove_def) : ∃ α f : V, IsOrd α ∧ IsFn f α ∧ ran f = a ∧
-    (∀ β γ, β ∈ α → γ ∈ α → app f β = app f γ → β = γ) ∧
+    (hG : DT fun c : Fin 1 → V => G (c 0) := by prove_def) :
+    ∃ α f : V, IsOrd α ∧ IsFn f α ∧ ran f = a ∧ (∀ β γ, β ∈ α → γ ∈ α → app f β = app f γ → β = γ) ∧
       ∀ β, β ∈ α → app f β = G (a \ repl β (app f)) ∧ a \ repl β (app f) ≠ ∅ := by
   have hG' : ∀ {n : ℕ} {f : (Fin n → V) → V}, DT f → DT fun c => G (f c) := fun hf =>
     hG.subst (t := fun _ => _) fun _ => hf
@@ -97,7 +101,8 @@ theorem exists_enum_of_pick (a : V) {G : V → V} (hg : ∀ x, x ⊆ a → x ≠
     rw [app_lam hβ hFd, h1]
     exact ⟨hF1 β (hmin β hβ), hmin β hβ⟩
 
-/-- A definable relation on `a` that has exactly one value at every element of `a` is the graph of a function. -/
+/-- A definable relation on `a` that has exactly one value at every element of `a` is the graph of a
+function. -/
 theorem exists_fn_of_unique {R : V → V → Prop} (a : V) (h : ∀ x, x ∈ a → ∃ y, R x y)
     (hu : ∀ x, x ∈ a → ∀ y z, R x y → R x z → y = z)
     (hR : DP fun c : Fin 2 → V => R (c 0) (c 1) := by prove_def) :
@@ -114,13 +119,16 @@ theorem exists_fn_of_unique {R : V → V → Prop} (a : V) (h : ∀ x, x ∈ a �
     rwa [hu x hx y w hxy ((mem_sep).1 hw).2]
   rwa [h1]
 
-/-- A function that chooses, for every element of `a`, an ordinal to which it is related: the least one. -/
+/-- A function that chooses, for every element of `a`, an ordinal to which it is related: the least
+one. -/
 theorem exists_fn_ord {R : V → V → Prop} (a : V) (h : ∀ x, x ∈ a → ∃ α, IsOrd α ∧ R x α)
     (hR : DP fun c : Fin 2 → V => R (c 0) (c 1) := by prove_def) :
-    ∃ g : V, IsFn g a ∧ ∀ x, x ∈ a → IsOrd (app g x) ∧ R x (app g x) ∧ ∀ β, β ∈ app g x → ¬ R x β := by
+    ∃ g : V, IsFn g a ∧ ∀ x,
+    x ∈ a → IsOrd (app g x) ∧ R x (app g x) ∧ ∀ β, β ∈ app g x → ¬ R x β := by
   have hR' : ∀ {n : ℕ} {f g : (Fin n → V) → V}, DT f → DT g → DP fun c => R (f c) (g c) :=
     fun hf hg => DP.comp₂ hR hf hg
-  refine exists_fn_of_unique (R := fun x α => IsOrd α ∧ R x α ∧ ∀ β, β ∈ α → ¬ R x β) a (fun x hx => ?_) fun x _ α β h1 h2 => ?_
+  refine exists_fn_of_unique (R := fun x α => IsOrd α ∧ R x α ∧ ∀ β, β ∈ α → ¬ R x β) a
+    (fun x hx => ?_) fun x _ α β h1 h2 => ?_
   · obtain ⟨α, hα, h1⟩ := h x hx
     exact hα.exists_least (P := R x) h1
   · rcases h1.1.trichotomy h2.1 with h3 | h3 | h3

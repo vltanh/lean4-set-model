@@ -8,9 +8,9 @@ public import SetModel.Forcing.ExtensionZFC
 # Evaluation of names
 
 `ev g t` is the value of the name `t` for the set of conditions `g`, computed inside a model that
-contains both. If `e` is an end embedding of `W` in `U` and the image of a generic filter `G` over `W` is given by a
-set `g` of `U`, then the map that sends the value of a name `t` in `W[G]` to `ev g (e t)` is an end
-embedding of `W[G]` in `U` that extends `e` (`Generic.evEmb`).
+contains both. If `e` is an end embedding of `W` in `U` and the image of a generic filter `G` over
+`W` is given by a set `g` of `U`, then the map that sends the value of a name `t` in `W[G]` to
+`ev g (e t)` is an end embedding of `W[G]` in `U` that extends `e` (`Generic.evEmb`).
 -/
 
 @[expose] public section
@@ -51,11 +51,14 @@ theorem ev_eq (g t : V) : ev g t = evStep g t (lam (tc t) (ev g)) := recT_eq t
 theorem mem_ev_nm {g τ u : V} : u ∈ ev g (nm τ) ↔ ∃ c s, s ∈ g ∧ opair c s ∈ τ ∧ u = ev g c := by
   have h1 : psnd (nm τ) = τ := by simp [nm]
   rw [ev_eq, evStep, h1, ite_eq_right (nm_ne_chk τ τ), ite_eq_left rfl, mem_repl]
-  have h2 : ∀ c, c ∈ sep (dom τ) (fun c => ∃ s, s ∈ g ∧ opair c s ∈ τ) ↔ c ∈ dom τ ∧ ∃ s, s ∈ g ∧ opair c s ∈ τ :=
+  have h2 : ∀ c, c ∈ sep (dom τ) (fun c => ∃ s, s ∈ g ∧ opair c s ∈ τ) ↔
+      c ∈ dom τ ∧ ∃ s, s ∈ g ∧ opair c s ∈ τ :=
     fun c => mem_sep
   have h3 : ∀ c s, opair c s ∈ τ → c ∈ tc (nm τ) := fun c s h => by
-    have h4 : τ ∈ tc (nm τ) := isTrans_tc _ (upair (succ ∅) τ) (subset_tc _ _ (by simp [nm, opair])) _ (by simp)
-    exact isTrans_tc _ _ (isTrans_tc _ _ (isTrans_tc _ _ h4 _ h) (upair c c) (by simp [opair])) _ (by simp)
+    have h4 : τ ∈ tc (nm τ) :=
+      isTrans_tc _ (upair (succ ∅) τ) (subset_tc _ _ (by simp [nm, opair])) _ (by simp)
+    exact isTrans_tc _ _ (isTrans_tc _ _ (isTrans_tc _ _ h4 _ h) (upair c c) (by simp [opair]))
+      _ (by simp)
   constructor
   · rintro ⟨c, hc, rfl⟩
     obtain ⟨-, s, hs, h⟩ := (h2 c).1 hc
@@ -80,7 +83,8 @@ variable [IsZT W] [IsZT U]
 
 @[simp] theorem map_nm (x : W) : e (nm x) = nm (e x) := by simp [nm]
 
-theorem nE_iff {P a : W} {c s : U} : NE (e P) (e a) c s ↔ ∃ c' s', c = e c' ∧ s = e s' ∧ NE P a c' s' := by
+theorem nE_iff {P a : W} {c s : U} :
+    NE (e P) (e a) c s ↔ ∃ c' s', c = e c' ∧ s = e s' ∧ NE P a c' s' := by
   constructor
   · rintro ⟨hs, ⟨τ, h, h1⟩ | ⟨x, y, h, rfl, hy⟩⟩
     · obtain ⟨y, z, h2, h3, rfl⟩ := e.opair_eq h
@@ -102,7 +106,8 @@ theorem nE_iff {P a : W} {c s : U} : NE (e P) (e a) c s ↔ ∃ c' s', c = e c' 
 /-- Forced equality is upward absolute. -/
 theorem fEq {P R p a b : W} (h : FEq P R p a b) : FEq (e P) (e R) (e p) (e a) (e b) := by
   obtain ⟨S, hS, h⟩ := h
-  have hm : ∀ {p a b : W}, opair (e p) (opair (e a) (e b)) ∈ e S ↔ opair p (opair a b) ∈ S := fun {p a b} => by
+  have hm : ∀ {p a b : W}, opair (e p) (opair (e a) (e b)) ∈ e S ↔ opair p (opair a b) ∈ S :=
+      fun {p a b} => by
     rw [← e.map_opair, ← e.map_opair, e.mem_iff]
   refine ⟨e S, fun p' a' b' h' => ?_, hm.2 h⟩
   obtain ⟨p, z, h1, rfl, h2⟩ := e.opair_mem.1 h'
@@ -125,12 +130,14 @@ variable [IsZF W] [IsZF U]
 @[simp] theorem map_pfst (x : W) : e (pfst x) = pfst (e x) := by
   by_cases h : ∃ a b, x = opair a b
   · obtain ⟨a, b, rfl⟩ := h; simp
-  · rw [pfst_of_ne h, pfst_of_ne fun ⟨a, b, h'⟩ => let ⟨y, z, h2, _⟩ := e.opair_eq h'; h ⟨y, z, h2⟩, e.map_empty]
+  · rw [pfst_of_ne h, pfst_of_ne fun ⟨a, b, h'⟩ => let ⟨y, z, h2, _⟩ := e.opair_eq h'; h ⟨y, z, h2⟩,
+      e.map_empty]
 
 @[simp] theorem map_psnd (x : W) : e (psnd x) = psnd (e x) := by
   by_cases h : ∃ a b, x = opair a b
   · obtain ⟨a, b, rfl⟩ := h; simp
-  · rw [psnd_of_ne h, psnd_of_ne fun ⟨a, b, h'⟩ => let ⟨y, z, h2, _⟩ := e.opair_eq h'; h ⟨y, z, h2⟩, map_empty]
+  · rw [psnd_of_ne h, psnd_of_ne fun ⟨a, b, h'⟩ => let ⟨y, z, h2, _⟩ := e.opair_eq h'; h ⟨y, z, h2⟩,
+      map_empty]
 
 @[simp] theorem map_ev (g t : W) : e (ev g t) = ev (e g) (e t) :=
   e.map_recT (H := evStep g) (H' := evStep (e g)) (fun x h => by
@@ -139,8 +146,8 @@ variable [IsZF W] [IsZF U]
     by_cases h3 : x = chk (psnd x)
     · rw [evStep, evStep, ite_eq_left h3, ite_eq_left (h1.2 h3), map_psnd]
     by_cases h4 : x = nm (psnd x)
-    · rw [evStep, evStep, ite_eq_right h3, ite_eq_right (fun h => h3 (h1.1 h)), ite_eq_left h4, ite_eq_left (h2.2 h4),
-        e.map_repl (F' := app (e h)) fun w _ => by simp,
+    · rw [evStep, evStep, ite_eq_right h3, ite_eq_right (fun h => h3 (h1.1 h)), ite_eq_left h4,
+        ite_eq_left (h2.2 h4), e.map_repl (F' := app (e h)) fun w _ => by simp,
         e.map_sep (P := fun c => ∃ s, s ∈ g ∧ opair c s ∈ psnd x)
           (P' := fun c => ∃ s, s ∈ e g ∧ opair c s ∈ psnd (e x)) fun w _ => by
             rw [e.exists_mem]; simp [← map_psnd, ← map_opair],
@@ -212,16 +219,20 @@ theorem ev_eq_iff {a b : W} : ev g (e a) = ev g (e b) ↔ G.val a = G.val b := b
   replace hb : b ∈ T₁ ∪ T₂ := mem_union.2 (.inr hb)
   generalize T₁ ∪ T₂ = T at ha hb hT
   -- equality of the values of the names in `T` is given by a set of `U`
-  let S : W := sep (prod ℙ.P (prod T T)) fun z => ∃ p, ∃ c, ∃ d, z = opair p (opair c d) ∧ FEq ℙ.P ℙ.R p c d
-  have hS : ∀ p c d, opair p (opair c d) ∈ S ↔ p ∈ ℙ.P ∧ (c ∈ T ∧ d ∈ T) ∧ FEq ℙ.P ℙ.R p c d := fun p c d => by
-    rw [show S = sep (prod ℙ.P (prod T T)) fun z => ∃ p, ∃ c, ∃ d, z = opair p (opair c d) ∧ FEq ℙ.P ℙ.R p c d
-      from rfl, mem_sep, opair_mem_prod, opair_mem_prod, and_assoc]
+  let S : W := sep (prod ℙ.P (prod T T)) fun z =>
+    ∃ p, ∃ c, ∃ d, z = opair p (opair c d) ∧ FEq ℙ.P ℙ.R p c d
+  have hS : ∀ p c d, opair p (opair c d) ∈ S ↔ p ∈ ℙ.P ∧ (c ∈ T ∧ d ∈ T) ∧ FEq ℙ.P ℙ.R p c d :=
+      fun p c d => by
+    rw [show S = sep (prod ℙ.P (prod T T)) fun z =>
+      ∃ p, ∃ c, ∃ d, z = opair p (opair c d) ∧ FEq ℙ.P ℙ.R p c d from rfl, mem_sep, opair_mem_prod,
+      opair_mem_prod, and_assoc]
     refine and_congr_right fun _ => and_congr_right fun _ => ⟨?_, fun h => ⟨p, c, d, rfl, h⟩⟩
     rintro ⟨p', c', d', h, h'⟩
     simp only [opair_inj] at h
     obtain ⟨rfl, rfl, rfl⟩ := h
     exact h'
-  have hE : ∀ c d, c ∈ T → d ∈ T → ((∃ p, p ∈ g ∧ opair p (opair (e c) (e d)) ∈ e S) ↔ G.val c = G.val d) :=
+  have hE : ∀ c d, c ∈ T → d ∈ T →
+      ((∃ p, p ∈ g ∧ opair p (opair (e c) (e d)) ∈ e S) ↔ G.val c = G.val d) :=
     fun c d hc hd => by
       rw [G.val_eq]
       constructor
@@ -231,7 +242,8 @@ theorem ev_eq_iff {a b : W} : ev g (e a) = ev g (e b) ↔ G.val a = G.val b := b
         exact ⟨p, (hg p).1 hp, ((hS p c d).1 (h2 ▸ h')).2.2⟩
       · rintro ⟨p, hp, h⟩
         exact ⟨e p, (hg p).2 hp, by
-          rw [← e.map_opair, ← e.map_opair, e.mem_iff]; exact (hS p c d).2 ⟨G.mem_P hp, ⟨hc, hd⟩, h⟩⟩
+          rw [← e.map_opair, ← e.map_opair, e.mem_iff]
+          exact (hS p c d).2 ⟨G.mem_P hp, ⟨hc, hd⟩, h⟩⟩
   have key : ∀ u : U, ∀ c, c ∈ e T → ev g c = u → ∀ d, d ∈ e T →
       (ev g d = u ↔ ∃ p, p ∈ g ∧ opair p (opair c d) ∈ e S) := by
     refine mem_induction (by prove_def) fun u ih c' hc' hu d' hd' => ?_
@@ -277,7 +289,8 @@ noncomputable def evEmb : EndEmb G.Ext U where
     obtain ⟨b, rfl⟩ := G.val_surjective y
     change ev g (e a) ∈ ev g (e b) ↔ _
     rw [mem_ev e hg, G.mem_val]
-    exact exists_congr fun c => exists_congr fun s => and_congr_right fun _ => and_congr_right fun _ => ev_eq_iff e hg
+    exact exists_congr fun c =>
+      exists_congr fun s => and_congr_right fun _ => and_congr_right fun _ => ev_eq_iff e hg
   inj x y h := by
     obtain ⟨a, rfl⟩ := G.val_surjective x
     obtain ⟨b, rfl⟩ := G.val_surjective y

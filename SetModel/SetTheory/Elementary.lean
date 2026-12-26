@@ -93,10 +93,12 @@ theorem ex {P : (Fin n → V) → V → Prop} {P' : (Fin n → W) → W → Prop
   (DP2.all (P := fun c x => ¬ P c x) (P' := fun c x => ¬ P' c x) h.not).not.congr
     (fun _ => by simp) fun _ => by simp
 
-theorem var_eq (i j : Fin n) : DP2 (fun c : Fin n → V => c i = c j) fun c : Fin n → W => c i = c j :=
+theorem var_eq (i j : Fin n) :
+    DP2 (fun c : Fin n → V => c i = c j) fun c : Fin n → W => c i = c j :=
   ⟨(Term.var (Sum.inr i)) =' (Term.var (Sum.inr j)), fun _ => Iff.rfl, fun _ => Iff.rfl⟩
 
-theorem var_mem (i j : Fin n) : DP2 (fun c : Fin n → V => c i ∈ c j) fun c : Fin n → W => c i ∈ c j :=
+theorem var_mem (i j : Fin n) :
+    DP2 (fun c : Fin n → V => c i ∈ c j) fun c : Fin n → W => c i ∈ c j :=
   ⟨(Term.var (Sum.inr i)) ∈' (Term.var (Sum.inr j)), fun c => by simp, fun c => by simp⟩
 
 /-- Substitution of a definable function for the last variable. -/
@@ -164,8 +166,8 @@ theorem ne (hf : DT2 f f') (hg : DT2 g g') : DP2 (fun c => f c ≠ g c) fun c =>
 @[defn2] theorem mem (hf : DT2 f f') (hg : DT2 g g') :
     DP2 (fun c => f c ∈ g c) fun c => f' c ∈ g' c :=
   DP2.inst (P := fun c x => x ∈ g c) (P' := fun c x => x ∈ g' c) hf
-    (DP2.inst (P := fun c x => c (Fin.last n) ∈ x) (P' := fun c x => c (Fin.last n) ∈ x) hg.comp_init
-      (var_mem (Fin.last n).castSucc (Fin.last (n + 1))))
+    (DP2.inst (P := fun c x => c (Fin.last n) ∈ x) (P' := fun c x => c (Fin.last n) ∈ x)
+      hg.comp_init (var_mem (Fin.last n).castSucc (Fin.last (n + 1))))
 
 @[defn2] theorem subset (hf : DT2 f f') (hg : DT2 g g') :
     DP2 (fun c => f c ⊆ g c) fun c => f' c ⊆ g' c :=
@@ -207,10 +209,12 @@ theorem DT2.closed₂ {F : (Fin n → V) → V → V → V} {F' : (Fin n → W) 
         F' (Fin.init (Fin.init c)) (Fin.init c (Fin.last n)) (c (Fin.last (n + 1)))) {m : ℕ}
     (r : Fin n → Fin m) {g h : (Fin m → V) → V} {g' h' : (Fin m → W) → W} (hg : DT2 g g')
     (hh : DT2 h h') :
-    DT2 (fun c => F (fun i => c (r i)) (g c) (h c)) fun c => F' (fun i => c (r i)) (g' c) (h' c) := by
-  refine DP2.inst (P := fun c x => c (Fin.last m) = F (fun i => c (r i).castSucc) x (h (Fin.init c)))
+    DT2 (fun c => F (fun i => c (r i)) (g c) (h c)) fun c =>
+    F' (fun i => c (r i)) (g' c) (h' c) := by
+  refine DP2.inst (P := fun c x =>
+    c (Fin.last m) = F (fun i => c (r i).castSucc) x (h (Fin.init c)))
     (P' := fun c x => c (Fin.last m) = F' (fun i => c (r i).castSucc) x (h' (Fin.init c)))
-      hg.comp_init ?_
+    hg.comp_init ?_
   refine DP2.inst (P := fun c x => c (Fin.last m).castSucc =
       F (fun i => c (r i).castSucc.castSucc) (c (Fin.last (m + 1))) x)
     (P' := fun c x => c (Fin.last m).castSucc =
@@ -218,7 +222,8 @@ theorem DT2.closed₂ {F : (Fin n → V) → V → V → V} {F' : (Fin n → W) 
       hh.comp_init.comp_init ?_
   refine (DP2.rename hF (Fin.snoc (Fin.snoc (Fin.snoc (fun i => (r i).castSucc.castSucc.castSucc)
     (Fin.last (m + 1)).castSucc : Fin (n + 1) → Fin (m + 3)) (Fin.last (m + 2)) :
-      Fin (n + 2) → Fin (m + 3)) (Fin.last m).castSucc.castSucc)).congr (fun c => ?_) fun c => ?_ <;>
+      Fin (n + 2) → Fin (m + 3)) (Fin.last m).castSucc.castSucc)).congr (fun c => ?_)
+        fun c => ?_ <;>
   · simp [Fin.init_def]
 
 end
@@ -244,9 +249,10 @@ theorem DT2.of_mem (h : DP2 (fun c : Fin (n + 1) → V => c (Fin.last n) ∈ f (
 
 @[defn2] protected theorem DT2.upair (hf : DT2 f f') (hg : DT2 g g') :
     DT2 (fun c => upair (f c) (g c)) fun c => upair (f' c) (g' c) :=
-  .of_mem (DP2.congr (P := fun c => c (Fin.last n) = f (Fin.init c) ∨ c (Fin.last n) = g (Fin.init c))
+  .of_mem (DP2.congr (P := fun c =>
+    c (Fin.last n) = f (Fin.init c) ∨ c (Fin.last n) = g (Fin.init c))
     (P' := fun c => c (Fin.last n) = f' (Fin.init c) ∨ c (Fin.last n) = g' (Fin.init c))
-      (by prove_same) (fun _ => mem_upair) fun _ => mem_upair)
+    (by prove_same) (fun _ => mem_upair) fun _ => mem_upair)
 
 @[defn2] protected theorem DT2.sUnion (hf : DT2 f f') :
     DT2 (fun c => sUnion (f c)) fun c => sUnion (f' c) :=
@@ -262,21 +268,24 @@ theorem DT2.of_mem (h : DP2 (fun c : Fin (n + 1) → V => c (Fin.last n) ∈ f (
 
 @[defn2] protected theorem DT2.union (hf : DT2 f f') (hg : DT2 g g') :
     DT2 (fun c => f c ∪ g c) fun c => f' c ∪ g' c :=
-  .of_mem (DP2.congr (P := fun c => c (Fin.last n) ∈ f (Fin.init c) ∨ c (Fin.last n) ∈ g (Fin.init c))
+  .of_mem (DP2.congr (P := fun c =>
+    c (Fin.last n) ∈ f (Fin.init c) ∨ c (Fin.last n) ∈ g (Fin.init c))
     (P' := fun c => c (Fin.last n) ∈ f' (Fin.init c) ∨ c (Fin.last n) ∈ g' (Fin.init c))
-      (by prove_same) (fun _ => mem_union) fun _ => mem_union)
+    (by prove_same) (fun _ => mem_union) fun _ => mem_union)
 
 @[defn2] protected theorem DT2.inter (hf : DT2 f f') (hg : DT2 g g') :
     DT2 (fun c => f c ∩ g c) fun c => f' c ∩ g' c :=
-  .of_mem (DP2.congr (P := fun c => c (Fin.last n) ∈ f (Fin.init c) ∧ c (Fin.last n) ∈ g (Fin.init c))
+  .of_mem (DP2.congr (P := fun c =>
+    c (Fin.last n) ∈ f (Fin.init c) ∧ c (Fin.last n) ∈ g (Fin.init c))
     (P' := fun c => c (Fin.last n) ∈ f' (Fin.init c) ∧ c (Fin.last n) ∈ g' (Fin.init c))
-      (by prove_same) (fun _ => mem_inter) fun _ => mem_inter)
+    (by prove_same) (fun _ => mem_inter) fun _ => mem_inter)
 
 @[defn2] protected theorem DT2.sdiff (hf : DT2 f f') (hg : DT2 g g') :
     DT2 (fun c => f c \ g c) fun c => f' c \ g' c :=
-  .of_mem (DP2.congr (P := fun c => c (Fin.last n) ∈ f (Fin.init c) ∧ c (Fin.last n) ∉ g (Fin.init c))
+  .of_mem (DP2.congr (P := fun c =>
+    c (Fin.last n) ∈ f (Fin.init c) ∧ c (Fin.last n) ∉ g (Fin.init c))
     (P' := fun c => c (Fin.last n) ∈ f' (Fin.init c) ∧ c (Fin.last n) ∉ g' (Fin.init c))
-      (by prove_same) (fun _ => mem_sdiff) fun _ => mem_sdiff)
+    (by prove_same) (fun _ => mem_sdiff) fun _ => mem_sdiff)
 
 @[defn2] protected theorem DT2.sep {P : (Fin n → V) → V → Prop} {P' : (Fin n → W) → W → Prop}
     (hf : DT2 f f') (hP : DP2 (fun c : Fin (n + 1) → V => P (Fin.init c) (c (Fin.last n)))
@@ -301,12 +310,14 @@ variable [IsZF V] [IsZF W] {f g : (Fin n → V) → V} {f' g' : (Fin n → W) �
     (hf : DT2 f f') (hF : DT2 (fun c : Fin (n + 1) → V => F (Fin.init c) (c (Fin.last n)))
       fun c : Fin (n + 1) → W => F' (Fin.init c) (c (Fin.last n))) :
     DT2 (fun c => repl (f c) (F c)) fun c => repl (f' c) (F' c) := by
-  have h := DT2.closed₁ hF (fun i => i.castSucc.castSucc) (DT2.var (V := V) (W := W) (Fin.last (n + 1)))
-  refine .of_mem (DP2.congr (DP2.ex (P := fun c y => y ∈ f (Fin.init c) ∧ c (Fin.last n) = F (Fin.init c) y)
-    (P' := fun c y => y ∈ f' (Fin.init c) ∧ c (Fin.last n) = F' (Fin.init c) y)
+  have h := DT2.closed₁ hF (fun i => i.castSucc.castSucc)
+    (DT2.var (V := V) (W := W) (Fin.last (n + 1)))
+  refine .of_mem (DP2.congr
+    (DP2.ex (P := fun c y => y ∈ f (Fin.init c) ∧ c (Fin.last n) = F (Fin.init c) y)
+      (P' := fun c y => y ∈ f' (Fin.init c) ∧ c (Fin.last n) = F' (Fin.init c) y)
       ((by prove_same : DP2 _ _).and (DP2.eq (by prove_same) h)))
-        (fun c => mem_repl (hF.dt.closed₁ (fun _ => .const _) (.var 0)))
-          fun c => mem_repl (hF.dt'.closed₁ (fun _ => .const _) (.var 0)))
+      (fun c => mem_repl (hF.dt.closed₁ (fun _ => .const _) (.var 0))) fun c =>
+        mem_repl (hF.dt'.closed₁ (fun _ => .const _) (.var 0)))
 
 @[defn2] protected theorem DT2.recV {H : (Fin n → V) → V → V → V} {H' : (Fin n → W) → W → W → W}
     (hH : DT2 (fun c : Fin (n + 2) → V =>
@@ -314,11 +325,13 @@ variable [IsZF V] [IsZF W] {f g : (Fin n → V) → V} {f' g' : (Fin n → W) �
       fun c : Fin (n + 2) → W =>
         H' (Fin.init (Fin.init c)) (Fin.init c (Fin.last n)) (c (Fin.last (n + 1))))
     (hf : DT2 f f') : DT2 (fun c => recV (H c) (f c)) fun c => recV (H' c) (f' c) := by
-  have h : DP2 (fun c : Fin (n + 1) → V => RecRel (H (Fin.init c)) (f (Fin.init c)) (c (Fin.last n)))
-      fun c : Fin (n + 1) → W => RecRel (H' (Fin.init c)) (f' (Fin.init c)) (c (Fin.last n)) := by
+  have h :
+      DP2 (fun c : Fin (n + 1) → V => RecRel (H (Fin.init c)) (f (Fin.init c)) (c (Fin.last n)))
+        fun c : Fin (n + 1) → W => RecRel (H' (Fin.init c)) (f' (Fin.init c)) (c (Fin.last n)) := by
     unfold RecRel IsAttempt
     refine DP2.ex (DP2.and (DP2.all (DP2.all (DP2.imp (by prove_same) (DP2.ex
-      (DP2.and (by prove_same) (DP2.and (by prove_same) (DP2.eq (by prove_same) ?_))))))) (by prove_same))
+      (DP2.and (by prove_same) (DP2.and (by prove_same) (DP2.eq (by prove_same) ?_)))))))
+      (by prove_same))
     exact DT2.closed₂ hH (fun i => i.castSucc.castSucc.castSucc.castSucc.castSucc) (by prove_same)
       (by prove_same)
   exact h.congr
@@ -335,18 +348,20 @@ namespace Emb
 
 variable {V W : Type*} [L.Structure V] [L.Structure W] (e : V ↪ₑ[L] W)
 
-theorem iff₁ {P : V → Prop} {P' : W → Prop} (h : DP2 (fun c : Fin 1 → V => P (c 0)) fun c : Fin 1 → W => P' (c 0))
-    (x : V) : P' (e x) ↔ P x := h.map e ![x]
+theorem iff₁ {P : V → Prop} {P' : W → Prop}
+    (h : DP2 (fun c : Fin 1 → V => P (c 0)) fun c : Fin 1 → W => P' (c 0)) (x : V) :
+    P' (e x) ↔ P x := h.map e ![x]
 
 theorem iff₂ {P : V → V → Prop} {P' : W → W → Prop}
     (h : DP2 (fun c : Fin 2 → V => P (c 0) (c 1)) fun c : Fin 2 → W => P' (c 0) (c 1)) (x y : V) :
     P' (e x) (e y) ↔ P x y := h.map e ![x, y]
 
 theorem iff₃ {P : V → V → V → Prop} {P' : W → W → W → Prop}
-    (h : DP2 (fun c : Fin 3 → V => P (c 0) (c 1) (c 2)) fun c : Fin 3 → W => P' (c 0) (c 1) (c 2)) (x y z : V) :
-    P' (e x) (e y) (e z) ↔ P x y z := h.map e ![x, y, z]
+    (h : DP2 (fun c : Fin 3 → V => P (c 0) (c 1) (c 2)) fun c : Fin 3 → W => P' (c 0) (c 1) (c 2))
+    (x y z : V) : P' (e x) (e y) (e z) ↔ P x y z := h.map e ![x, y, z]
 
-theorem eq₁ {F : V → V} {F' : W → W} (h : DT2 (fun c : Fin 1 → V => F (c 0)) fun c : Fin 1 → W => F' (c 0)) (x : V) :
+theorem eq₁ {F : V → V} {F' : W → W}
+    (h : DT2 (fun c : Fin 1 → V => F (c 0)) fun c : Fin 1 → W => F' (c 0)) (x : V) :
     e (F x) = F' (e x) := (h.map e ![x]).symm
 
 theorem eq₂ {F : V → V → V} {F' : W → W → W}

@@ -7,8 +7,9 @@ public meta import Lean.Meta.Tactic.Apply
 /-!
 # The tactic `prove_up`
 
-`prove_up` proves goals `UP P` and `UT f` of `SetModel.SetTheory.Uniform`: that one formula defines a
-predicate or a function in all models of ZF. It works as `prove_def` does, with the lemmas tagged `@[defnu]`.
+`prove_up` proves goals `UP P` and `UT f` of `SetModel.SetTheory.Uniform`: that one formula defines
+a predicate or a function in all models of ZF. It works as `prove_def` does, with the lemmas tagged
+`@[defnu]`.
 -/
 
 public meta section
@@ -17,7 +18,8 @@ open Lean Meta Elab Tactic
 
 namespace SetModel.ProveDef
 
-/-- The goals of `prove_up`: `(isPredicate, fun A c => body)` for `UP fun A c => body` or `UT fun A c => body`. -/
+/-- The goals of `prove_up`: `(isPredicate, fun A c => body)` for `UP fun A c => body` or
+`UT fun A c => body`. -/
 def target3? (e : Expr) : MetaM (Option (Bool × Expr)) := do
   let e := (← instantiateMVars e).consumeMData
   let fn := e.getAppFn
@@ -61,7 +63,8 @@ def stepU (g : MVarId) : MetaM (List MVarId) := g.withContext do
   let tgt := (← instantiateMVars (← g.getType)).consumeMData
   if tgt.isForall then return [(← g.intro1).2]
   let some (isP, lam) ← target3? tgt | throwError "prove_up: unexpected goal{indentExpr tgt}"
-  let .lam a domA (.lam x dom body bi) bi' := lam | throwError "prove_up: unexpected goal{indentExpr tgt}"
+  let .lam a domA (.lam x dom body bi) bi' :=
+    lam | throwError "prove_up: unexpected goal{indentExpr tgt}"
   let mk (b : Expr) : Expr := .lam a domA (.lam x dom b bi) bi'
   let body := headBeta' body
   let g ← g.replaceTargetDefEq (mkApp tgt.appFn! (mk body))
@@ -95,7 +98,8 @@ def stepU (g : MVarId) : MetaM (List MVarId) := g.withContext do
   else
     if let .app (.bvar 0) i := unfoldInit body then
       unless i.hasLooseBVars do
-        return ← applyConst (← g.replaceTargetDefEq (mkApp tgt.appFn! (mk (unfoldInit body)))) `SetModel.UT.var
+        return ← applyConst (← g.replaceTargetDefEq (mkApp tgt.appFn! (mk (unfoldInit body))))
+          `SetModel.UT.var
   let fn := body.getAppFn
   if let some k := fn.constName? then
     for r in ((defnuExt.getState (← getEnv)).getD k #[]).reverse do
@@ -108,7 +112,8 @@ def stepU (g : MVarId) : MetaM (List MVarId) := g.withContext do
       if (headBeta' b).getAppFn == fn then
         if let some gs ← observing? (withTransparency .instances (g.apply d.toExpr)) then return gs
     if let some f ← weaken3? (mk body) then
-      return ← if isP then withArgs `SetModel.UP.init [(`P, f)] else withArgs `SetModel.UT.comp_init [(`f, f)]
+      return ← if isP then withArgs `SetModel.UP.init [(`P, f)]
+        else withArgs `SetModel.UT.comp_init [(`f, f)]
   let e' ← lambdaTelescope (mk body) fun xs b => do
     match ← delta? b with
     | some b' => return some (← mkLambdaFVars xs (headBeta' b'))

@@ -7,11 +7,12 @@ public import SetModel.SetTheory.SetModels
 /-!
 # Generic extensions of sets
 
-Let `M` be a transitive set of `V` that satisfies Zermelo set theory and contains the forcing notion `ℙ`, and let `G` be `V`-generic. Then `G` is generic over `M`
-(`Generic.setGen`), and `M[G]` is a transitive set of `V[G]` (`Generic.sExt`), whose elements are the values of the names in `M`.
+Let `M` be a transitive set of `V` that satisfies Zermelo set theory and contains the forcing notion
+`ℙ`, and let `G` be `V`-generic. Then `G` is generic over `M` (`Generic.setGen`), and `M[G]` is a
+transitive set of `V[G]` (`Generic.sExt`), whose elements are the values of the names in `M`.
 
-An elementary embedding `j : M → N` that is the identity on `ℙ` lifts to `M[G] → N[G]` (`SetEmb.lift`): the value of the name `a` is mapped to the value of
-the name `j(a)`.
+An elementary embedding `j : M → N` that is the identity on `ℙ` lifts to `M[G] → N[G]`
+(`SetEmb.lift`): the value of the name `a` is mapped to the value of the name `j(a)`.
 -/
 
 @[expose] public section
@@ -45,9 +46,10 @@ theorem isPoset_iff [IsZT W] [IsZT U] {P R : W} : IsPoset (e P) (e R) ↔ IsPose
       exact e.le_iff.2 (h2 p' q' r' (e.le_iff.1 h3) (e.le_iff.1 h4))
 
 /-- Truth in the set of the values of `e` is truth in the domain of `e`. -/
-theorem rIn_range {X : U} (hX : ∀ x, x ∈ X ↔ ∃ w, x = e w) {n : ℕ} (φ : L.BoundedFormula Empty n) : ∀ c : Fin n → W,
-    RIn X φ (fun i => e (c i)) ↔ φ.Realize Empty.elim c := by
-  have ht : ∀ {n : ℕ} (t : L.Term (Empty ⊕ Fin n)) (c : Fin n → W), tv t (fun i => e (c i)) = e (tv t c) := fun t c => by
+theorem rIn_range {X : U} (hX : ∀ x, x ∈ X ↔ ∃ w, x = e w) {n : ℕ} (φ : L.BoundedFormula Empty n) :
+    ∀ c : Fin n → W, RIn X φ (fun i => e (c i)) ↔ φ.Realize Empty.elim c := by
+  have ht : ∀ {n : ℕ} (t : L.Term (Empty ⊕ Fin n)) (c : Fin n → W),
+      tv t (fun i => e (c i)) = e (tv t c) := fun t c => by
     cases t with
     | var x =>
       cases x with
@@ -69,11 +71,13 @@ theorem rIn_range {X : U} (hX : ∀ x, x ∈ X ↔ ∃ w, x = e w) {n : ℕ} (φ
     match i with
     | 0 => rfl
     | 1 => rfl
-  | imp φ ψ ih₁ ih₂ => exact fun c => (imp_congr (ih₁ c) (ih₂ c)).trans BoundedFormula.realize_imp.symm
+  | imp φ ψ ih₁ ih₂ =>
+    exact fun c => (imp_congr (ih₁ c) (ih₂ c)).trans BoundedFormula.realize_imp.symm
   | @all n φ ih =>
     intro c
     rw [BoundedFormula.realize_all]
-    have hs : ∀ x : W, (Fin.snoc (fun i => e (c i)) (e x) : Fin (n + 1) → U) = fun i => e ((Fin.snoc c x : Fin (n + 1) → W) i) :=
+    have hs : ∀ x : W, (Fin.snoc (fun i => e (c i)) (e x) : Fin (n + 1) → U) =
+        fun i => e ((Fin.snoc c x : Fin (n + 1) → W) i) :=
       fun x => by funext i; refine Fin.lastCases ?_ (fun i => ?_) i <;> simp
     change (∀ x, x ∈ X → RIn X φ (Fin.snoc _ x)) ↔ _
     constructor
@@ -86,11 +90,12 @@ end EndEmb
 
 namespace Generic
 
-variable {V : Type u} [L.Structure V] [IsZF V] {ℙ : ForcingNotion V} (G : Generic ℙ) {M : V} (hM : IsTrans M) [IsZT (setSub M)]
-  (hP : ℙ.P ∈ M) (hR : ℙ.R ∈ M)
+variable {V : Type u} [L.Structure V] [IsZF V] {ℙ : ForcingNotion V} (G : Generic ℙ) {M : V}
+  (hM : IsTrans M) [IsZT (setSub M)] (hP : ℙ.P ∈ M) (hR : ℙ.R ∈ M)
 
 /-- The forcing notion `ℙ` in the structure `M`. -/
-def _root_.SetModel.ForcingNotion.inSet (ℙ : ForcingNotion V) (hM : IsTrans M) (hP : ℙ.P ∈ M) (hR : ℙ.R ∈ M) : ForcingNotion (setSub M) :=
+def _root_.SetModel.ForcingNotion.inSet (ℙ : ForcingNotion V) (hM : IsTrans M) (hP : ℙ.P ∈ M)
+    (hR : ℙ.R ∈ M) : ForcingNotion (setSub M) :=
   ⟨⟨ℙ.P, hP⟩, ⟨ℙ.R, hR⟩, (setEmb hM).isPoset_iff.1 ℙ.isPoset⟩
 
 /-- The filter `G` as a generic filter over `M`. -/
@@ -105,7 +110,7 @@ def setGen : Generic (ℙ.inSet hM hP hR) where
     obtain ⟨d, hd, hdG⟩ := G.meets D fun p hp => by
       obtain ⟨d, hd, h1⟩ := h ⟨p, hM _ hP p hp⟩ ((setEmb hM).mem_iff.1 hp)
       exact ⟨d, (setEmb hM).mem_iff.2 hd, (setEmb hM).le_iff.2 h1⟩
-    exact ⟨⟨d, hM _ D.2 d hd⟩, (setEmb hM).mem_iff.1 hd, hdG⟩
+    exact ⟨⟨d, hM _ D.property d hd⟩, (setEmb hM).mem_iff.1 hd, hdG⟩
 
 theorem mem_setGen {p : setSub M} : p ∈ G.setGen hM hP hR ↔ (p : V) ∈ G := Iff.rfl
 
@@ -113,7 +118,8 @@ theorem mem_setGen {p : setSub M} : p ∈ G.setGen hM hP hR ↔ (p : V) ∈ G :=
 noncomputable def setExt : EndEmb (G.setGen hM hP hR).Ext G.Ext :=
   Generic.evEmb (g := G.gen) (G.chkEmb.comp (setEmb hM)) fun _ => G.chk_mem_gen
 
-@[simp] theorem setExt_val (a : setSub M) : G.setExt hM hP hR ((G.setGen hM hP hR).val a) = G.val a := G.ev_gen a
+@[simp] theorem setExt_val (a : setSub M) : G.setExt hM hP hR ((G.setGen hM hP hR).val a) =
+    G.val a := G.ev_gen a
 
 /-- The set `M[G]` of the values of the names in `M`. -/
 noncomputable def sExt (M : V) : G.Ext := repl (G.chkEmb M) (ev G.gen)
@@ -129,7 +135,7 @@ theorem mem_sExt' {x : G.Ext} : x ∈ G.sExt M ↔ ∃ w, x = G.setExt hM hP hR 
   · rintro ⟨a, ha, rfl⟩; exact ⟨_, (G.setExt_val hM hP hR ⟨a, ha⟩).symm⟩
   · rintro ⟨w, rfl⟩
     obtain ⟨a, rfl⟩ := val_surjective _ w
-    exact ⟨a, a.2, G.setExt_val hM hP hR a⟩
+    exact ⟨a, a.property, G.setExt_val hM hP hR a⟩
 
 include hM hP hR in
 theorem isTrans_sExt : IsTrans (G.sExt M) := fun x hx y hy => by
@@ -143,9 +149,10 @@ end Generic
 
 section Lift
 
-variable {V : Type u} [L.Structure V] [IsZF V] {ℙ : ForcingNotion V} (G : Generic ℙ) {j M N : V} (h : SetEmb j M N)
-  (hM : IsTrans M) (hN : IsTrans N) [IsZT (setSub M)] [IsZT (setSub N)] (hP : ℙ.P ∈ M) (hR : ℙ.R ∈ M)
-  (hjP : app j ℙ.P = ℙ.P) (hjR : app j ℙ.R = ℙ.R) (hid : ∀ p, p ∈ ℙ.P → app j p = p)
+variable {V : Type u} [L.Structure V] [IsZF V] {ℙ : ForcingNotion V} (G : Generic ℙ) {j M N : V}
+  (h : SetEmb j M N) (hM : IsTrans M) (hN : IsTrans N) [IsZT (setSub M)] [IsZT (setSub N)]
+  (hP : ℙ.P ∈ M) (hR : ℙ.R ∈ M) (hjP : app j ℙ.P = ℙ.P) (hjR : app j ℙ.R = ℙ.R)
+  (hid : ∀ p, p ∈ ℙ.P → app j p = p)
 
 omit [IsZT (setSub M)] [IsZT (setSub N)] in
 include h hjP hjR in
@@ -156,12 +163,16 @@ variable (hPN : ℙ.P ∈ N) (hRN : ℙ.R ∈ N)
 
 include hjP hjR hid in
 theorem SetEmb.realize_lift {n : ℕ} (φ : L.BoundedFormula Empty n) (a : Fin n → setSub M) :
-    φ.Realize Empty.elim (fun i => (G.setGen hN hPN hRN).val (h.emb (a i))) ↔ φ.Realize Empty.elim fun i => (G.setGen hM hP hR).val (a i) := by
+    φ.Realize Empty.elim (fun i => (G.setGen hN hPN hRN).val (h.emb (a i))) ↔
+    φ.Realize Empty.elim fun i => (G.setGen hM hP hR).val (a i) := by
   have h1 : h.emb (⟨ℙ.P, hP⟩ : setSub M) = (⟨ℙ.P, hPN⟩ : setSub N) := Subtype.ext hjP
   have h2 : h.emb (⟨ℙ.R, hR⟩ : setSub M) = (⟨ℙ.R, hRN⟩ : setSub N) := Subtype.ext hjR
-  have key : ∀ (p : setSub M) (hp : (p : V) ∈ G), (Forces (ℙ.inSet hN hPN hRN).P (ℙ.inSet hN hPN hRN).R φ
-      ⟨p, hN _ hPN _ (G.mem_P hp)⟩ (fun i => h.emb (a i)) ↔ Forces (ℙ.inSet hM hP hR).P (ℙ.inSet hM hP hR).R φ p a) := fun p hp => by
-    have h3 : h.emb p = (⟨p, hN _ hPN _ (G.mem_P hp)⟩ : setSub N) := Subtype.ext (hid p (G.mem_P hp))
+  have key : ∀ (p : setSub M) (hp : (p : V) ∈ G),
+      (Forces (ℙ.inSet hN hPN hRN).P (ℙ.inSet hN hPN hRN).R φ ⟨p, hN _ hPN _ (G.mem_P hp)⟩
+        (fun i => h.emb (a i)) ↔ Forces (ℙ.inSet hM hP hR).P (ℙ.inSet hM hP hR).R φ p a) :=
+        fun p hp => by
+    have h3 : h.emb p = (⟨p, hN _ hPN _ (G.mem_P hp)⟩ : setSub N) :=
+      Subtype.ext (hid p (G.mem_P hp))
     have h4 := forces_map h.emb φ (⟨ℙ.P, hP⟩ : setSub M) ⟨ℙ.R, hR⟩ p a
     rwa [h1, h2, h3] at h4
   rw [Generic.realize_iff, Generic.realize_iff]
@@ -176,20 +187,29 @@ noncomputable def Generic.liftS (G : Generic ℙ) (j M : V) : G.Ext :=
   repl (G.chkEmb M) fun a => opair (ev G.gen a) (ev G.gen (app (G.chkEmb j) a))
 
 omit [IsZT (setSub M)] in
-theorem Generic.mem_liftS {z : G.Ext} : z ∈ G.liftS j M ↔ ∃ a, a ∈ M ∧ z = opair (G.val a) (G.val (app j a)) := by
+theorem Generic.mem_liftS {z : G.Ext} :
+    z ∈ G.liftS j M ↔ ∃ a, a ∈ M ∧ z = opair (G.val a) (G.val (app j a)) := by
   rw [Generic.liftS, mem_repl, G.chkEmb.exists_mem]
   simp only [G.ev_gen, ← G.chkEmb.map_app]
 
 include h hM hN hP hR hjP hjR hid in
 /-- **The lifting of an elementary embedding to a generic extension.** -/
-theorem SetEmb.lift : SetEmb (G.liftS j M) (G.sExt M) (G.sExt N) ∧ ∀ a, a ∈ M → app (G.liftS j M) (G.val a) = G.val (app j a) := by
+theorem SetEmb.lift :
+    SetEmb (G.liftS j M) (G.sExt M) (G.sExt N) ∧
+    ∀ a, a ∈ M → app (G.liftS j M) (G.val a) = G.val (app j a) := by
   obtain ⟨hPN, hRN⟩ := h.poset_mem hjP hjR hP hR
-  have hr := fun {n : ℕ} (φ : L.BoundedFormula Empty n) => h.realize_lift G hM hN hP hR hjP hjR hid hPN hRN φ
-  have hwd : ∀ a b, a ∈ M → b ∈ M → G.val a = G.val b → G.val (app j a) = G.val (app j b) := fun a b ha hb hab => by
-    have h1 := (hr (.equal (Term.var (.inr 0)) (Term.var (.inr 1)) : L.BoundedFormula Empty 2) ![⟨a, ha⟩, ⟨b, hb⟩]).2 (by
+  have hr := fun {n : ℕ} (φ : L.BoundedFormula Empty n) =>
+    h.realize_lift G hM hN hP hR hjP hjR hid hPN hRN φ
+  have hwd : ∀ a b, a ∈ M → b ∈ M → G.val a = G.val b → G.val (app j a) = G.val (app j b) :=
+      fun a b ha hb hab => by
+    have h1 :=
+        (hr (.equal (Term.var (.inr 0)) (Term.var (.inr 1)) : L.BoundedFormula Empty 2)
+          ![⟨a, ha⟩, ⟨b, hb⟩]).2 (by
       change (G.setGen hM hP hR).val ⟨a, ha⟩ = (G.setGen hM hP hR).val ⟨b, hb⟩
       exact (G.setExt hM hP hR).inj (by simpa using hab))
-    have h2 := congrArg (G.setExt hN hPN hRN) (show (G.setGen hN hPN hRN).val (h.emb ⟨a, ha⟩) = (G.setGen hN hPN hRN).val (h.emb ⟨b, hb⟩) from h1)
+    have h2 := congrArg (G.setExt hN hPN hRN)
+      (show (G.setGen hN hPN hRN).val (h.emb ⟨a, ha⟩) = (G.setGen hN hPN hRN).val (h.emb ⟨b, hb⟩)
+        from h1)
     simpa using h2
   have hf : IsFunc (G.liftS j M) (G.sExt M) (G.sExt N) := by
     refine ⟨fun z hz => ?_, fun x hx => ?_⟩
@@ -204,8 +224,10 @@ theorem SetEmb.lift : SetEmb (G.liftS j M) (G.sExt M) (G.sExt N) ∧ ∀ a, a �
     ((hf.opair_mem_iff (G.mem_sExt.2 ⟨a, ha, rfl⟩)).1 (G.mem_liftS.2 ⟨a, ha, rfl⟩)).symm
   refine ⟨⟨hf, fun {n} φ c hc => ?_⟩, happ⟩
   choose a ha hca using fun i => G.mem_sExt.1 (hc i)
-  have h1 := (G.setExt hM hP hR).rIn_range (X := G.sExt M) (fun x => G.mem_sExt' hM hP hR) φ fun i => (G.setGen hM hP hR).val ⟨a i, ha i⟩
-  have h2 := (G.setExt hN hPN hRN).rIn_range (X := G.sExt N) (fun x => G.mem_sExt' hN hPN hRN) φ fun i => (G.setGen hN hPN hRN).val (h.emb ⟨a i, ha i⟩)
+  have h1 := (G.setExt hM hP hR).rIn_range (X := G.sExt M) (fun x => G.mem_sExt' hM hP hR)
+    φ fun i => (G.setGen hM hP hR).val ⟨a i, ha i⟩
+  have h2 := (G.setExt hN hPN hRN).rIn_range (X := G.sExt N) (fun x => G.mem_sExt' hN hPN hRN)
+    φ fun i => (G.setGen hN hPN hRN).val (h.emb ⟨a i, ha i⟩)
   simp only [Generic.setExt_val, SetEmb.emb_coe] at h1 h2
   rw [show c = fun i => G.val (a i) from funext hca, h1, ← hr, ← h2]
   simp only [happ _ (ha _)]

@@ -5,8 +5,9 @@ public import SetModel.SetTheory.Skolem
 /-!
 # Algebras on rank-initial segments
 
-For a limit ordinal `l`, the algebra `(V_l, ∈, g, c)` is closed under unions, successors and application of functions, and
-so are its elementary submodels. Every set belongs to such an algebra (`exists_isAlg_mem`).
+For a limit ordinal `l`, the algebra `(V_l, ∈, g, c)` is closed under unions, successors and
+application of functions, and so are its elementary submodels. Every set belongs to such an algebra
+(`exists_isAlg_mem`).
 -/
 
 @[expose] public section
@@ -24,8 +25,8 @@ variable [IsZF V]
 /-! ### Closure of elementary submodels of rank-initial segments -/
 
 theorem sUnion_mem_Vs {l x : V} (hl : IsLim l) (hx : x ∈ Vs l) : sUnion x ∈ Vs l := by
-  refine (mem_Vs hl.1).2 ((isOrd_rk _).mem_of_subset_of_mem hl.1 (rk_subset (isOrd_rk x) fun z hz => ?_)
-    ((mem_Vs hl.1).1 hx))
+  refine (mem_Vs hl.1).2 ((isOrd_rk _).mem_of_subset_of_mem hl.1
+    (rk_subset (isOrd_rk x) fun z hz => ?_) ((mem_Vs hl.1).1 hx))
   obtain ⟨y, hy, hz⟩ := mem_sUnion.1 hz
   exact (isOrd_rk x).trans (rk_mem hz) (rk_mem hy)
 
@@ -50,7 +51,8 @@ theorem cut_subset (f x W W' : V) : cut f (opair x (opair W W')) ⊆ prod W W' :
 theorem app_mem_Vs {l f x : V} (hl : IsLim l) (hf : f ∈ Vs l) : app f x ∈ Vs l :=
   isTrans_mem_Vs hl (fun z hz => by
     obtain ⟨y, hy, hz⟩ := mem_app.1 hz
-    exact mem_sUnion.2 ⟨y, mem_sUnion_sUnion_right hy, hz⟩) (sUnion_mem_Vs hl (sUnion_mem_Vs hl (sUnion_mem_Vs hl hf)))
+    exact mem_sUnion.2 ⟨y, mem_sUnion_sUnion_right hy, hz⟩)
+    (sUnion_mem_Vs hl (sUnion_mem_Vs hl (sUnion_mem_Vs hl hf)))
 
 section Alg
 
@@ -61,8 +63,9 @@ include hl hB
 theorem SkF.succ (hF : SkF (Vs l) g c F) : SkF (Vs l) g c fun x => SetModel.succ (F x) := by
   have key : SkF (Vs l) g c SetModel.succ := by
     refine SkF.of_graph hB (fun x hx => union_mem_Vs hl hx (upair_mem_Vs hl hx hx)) ?_
-    refine (by prove_sk : SkP (Vs l) g c fun z => ∀ w, w ∈ Vs l → (w ∈ psnd z ↔ w ∈ pfst z ∨ w = pfst z)).congr
-      fun z hz => ⟨fun h w _ => by rw [h, mem_succ], fun h => ext fun w => ?_⟩
+    refine (by prove_sk :
+      SkP (Vs l) g c fun z => ∀ w, w ∈ Vs l → (w ∈ psnd z ↔ w ∈ pfst z ∨ w = pfst z)).congr fun z
+        hz => ⟨fun h w _ => by rw [h, mem_succ], fun h => ext fun w => ?_⟩
     by_cases hw : w ∈ Vs l
     · rw [h w hw, mem_succ]
     · refine iff_of_false (fun h' => hw (hB.trans _ (hB.psnd_mem hz) w h')) fun h' => hw ?_
@@ -90,11 +93,12 @@ theorem SkF.app₂ (hF : SkF (Vs l) g c F) (hG : SkF (Vs l) g c G) :
         fun h' => hw (hB.trans _ (app_mem_Vs hl (hB.pfst_mem (hB.pfst_mem hz))) w h')
   simpa using key.comp hB (hF.pair hG)
 
-theorem SkClosed.succ_mem {X : V → Prop} (hX : SkClosed (Vs l) g c X) {x : V} (hx : X x) : X (SetModel.succ x) :=
+theorem SkClosed.succ_mem {X : V → Prop} (hX : SkClosed (Vs l) g c X) {x : V} (hx : X x) :
+    X (SetModel.succ x) :=
   hX.skF (SkF.succ hl hB .id) hx
 
-theorem SkClosed.app_mem {X : V → Prop} (hX : SkClosed (Vs l) g c X) {f x : V} (hf : X f) (hx : X x) :
-    X (SetModel.app f x) := by
+theorem SkClosed.app_mem {X : V → Prop} (hX : SkClosed (Vs l) g c X) {f x : V} (hf : X f)
+    (hx : X x) : X (SetModel.app f x) := by
   simpa using hX.skF (SkF.app₂ hl hB (SkF.fst hB .id) (SkF.snd hB .id)) (hX.opair f x hf hx)
 
 end Alg
@@ -103,13 +107,14 @@ end Alg
 theorem exists_add_omega {α : V} (hα : IsOrd α) :
     ∃ l : V, IsLim l ∧ α ∈ l ∧ ∀ β, β ∈ l → ∃ k, k ∈ (omega : V) ∧ β ⊆ addN α k ∧ addN α k ∈ l := by
   have hO : ∀ k, k ∈ (omega : V) → IsOrd (addN α k) := fun k hk =>
-    omega_induction (P := fun k => IsOrd (addN α k)) (by unfold addN; prove_def) (by rwa [addN_zero])
-      (fun k _ ih => by rw [addN_succ]; exact ih.succ) hk
+    omega_induction (P := fun k => IsOrd (addN α k)) (by unfold addN; prove_def)
+      (by rwa [addN_zero]) (fun k _ ih => by rw [addN_succ]; exact ih.succ) hk
   have hl : ∀ z, z ∈ bigU (omega : V) (addN α) ↔ ∃ k, k ∈ (omega : V) ∧ z ∈ addN α k := fun z =>
     mem_bigU (V := V) (by unfold addN; prove_def)
   have h1 : ∀ k, k ∈ (omega : V) → addN α k ∈ bigU (omega : V) (addN α) := fun k hk =>
     (hl _).2 ⟨_, succ_mem_omega hk, by rw [addN_succ]; simp⟩
-  have h2 : ∀ β, β ∈ bigU (omega : V) (addN α) → ∃ k, k ∈ (omega : V) ∧ β ∈ addN α k := fun β hβ => (hl β).1 hβ
+  have h2 : ∀ β, β ∈ bigU (omega : V) (addN α) → ∃ k, k ∈ (omega : V) ∧ β ∈ addN α k :=
+    fun β hβ => (hl β).1 hβ
   have h3 : IsOrd (bigU (omega : V) (addN α)) := by
     rw [bigU]
     refine isOrd_sUnion fun x hx => ?_

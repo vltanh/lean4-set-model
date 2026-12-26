@@ -6,8 +6,9 @@ public import SetModel.SetTheory.WoodinEmbeddings
 /-!
 # Bounded formulas and embeddings
 
-Elementary embeddings between transitive sets preserve the predicates that are given by bounded formulas in the universe (`SetEmb.d0_iff`).
-The tactic `prove_d0` is extended to functions with a given domain and to values of functions.
+Elementary embeddings between transitive sets preserve the predicates that are given by bounded
+formulas in the universe (`SetEmb.d0_iff`). The tactic `prove_d0` is extended to functions with a
+given domain and to values of functions.
 -/
 
 @[expose] public section
@@ -25,15 +26,26 @@ namespace D0
 variable {f g h k : ∀ A : ZModel.{u}, (Fin n → A) → A}
 
 theorem isFn (hf : Vr f) (hg : Vr g) : D0 fun A c => IsFn (f A c) (g A c) := by
-  refine (D0.and (.ball (P := fun A c p => ∃ a, a ∈ g A c ∧ ∃ t, t ∈ p ∧ ∃ b, b ∈ t ∧ p = opair a b) hf
-    (.bex hg.init (.bex ⟨_, fun _ _ => rfl⟩ (.bex ⟨_, fun _ _ => rfl⟩ (.isOpair ⟨_, fun _ _ => rfl⟩ ⟨_, fun _ _ => rfl⟩ ⟨_, fun _ _ => rfl⟩)))))
-    (.ball (P := fun A c a => ∃ p, p ∈ f A c ∧ ∃ t, t ∈ p ∧ ∃ b, b ∈ t ∧ p = opair a b ∧
-      ∀ p', p' ∈ f A c → ∀ t', t' ∈ p' → ∀ b', b' ∈ t' → p' = opair a b' → b' = b) hg
-      (.bex hf.init (.bex ⟨_, fun _ _ => rfl⟩ (.bex ⟨_, fun _ _ => rfl⟩ (.and (.isOpair ⟨_, fun _ _ => rfl⟩ ⟨_, fun _ _ => rfl⟩ ⟨_, fun _ _ => rfl⟩)
-        (.ball hf.init.init.init.init (.ball ⟨_, fun _ _ => rfl⟩ (.ball ⟨_, fun _ _ => rfl⟩
-          (.imp (.isOpair ⟨_, fun _ _ => rfl⟩ ⟨_, fun _ _ => rfl⟩ ⟨_, fun _ _ => rfl⟩) (.eq ⟨_, fun _ _ => rfl⟩ ⟨_, fun _ _ => rfl⟩))))))))))).congr
-      fun A c => ?_
-  have ho : ∀ {a b : A}, ∃ t, t ∈ opair a b ∧ b ∈ t := fun {a b} => ⟨upair a b, by rw [opair]; simp, by simp⟩
+  refine (D0.and (.ball (P := fun A c p => ∃ a, a ∈ g A c ∧ ∃ t, t ∈ p ∧ ∃ b, b ∈ t ∧ p = opair a b)
+    hf (.bex hg.init (.bex ⟨_, fun _ _ => rfl⟩
+      (.bex ⟨_, fun _ _ => rfl⟩
+        (.isOpair ⟨_, fun _ _ => rfl⟩ ⟨_, fun _ _ => rfl⟩ ⟨_, fun _ _ => rfl⟩)))))
+        (.ball (P := fun A c a =>
+          ∃ p, p ∈ f A c ∧ ∃ t,
+            t ∈ p ∧ ∃ b, b ∈ t ∧ p = opair a b ∧
+              ∀ p', p' ∈ f A c → ∀ t', t' ∈ p' → ∀ b', b' ∈ t' → p' = opair a b' → b' = b) hg
+              (.bex hf.init (.bex ⟨_, fun _ _ => rfl⟩
+                (.bex ⟨_, fun _ _ => rfl⟩
+                  (.and (.isOpair ⟨_, fun _ _ => rfl⟩ ⟨_, fun _ _ => rfl⟩ ⟨_, fun _ _ => rfl⟩)
+                    (.ball hf.init.init.init.init
+                      (.ball ⟨_, fun _ _ => rfl⟩
+                        (.ball ⟨_, fun _ _ => rfl⟩
+                          (.imp (.isOpair ⟨_, fun _ _ => rfl⟩ ⟨_, fun _ _ => rfl⟩
+                            ⟨_, fun _ _ => rfl⟩)
+                            (.eq ⟨_, fun _ _ => rfl⟩ ⟨_, fun _ _ => rfl⟩))))))))))).congr fun A c =>
+                              ?_
+  have ho : ∀ {a b : A}, ∃ t, t ∈ opair a b ∧ b ∈ t :=
+    fun {a b} => ⟨upair a b, by rw [opair]; simp, by simp⟩
   constructor
   · intro H
     refine ⟨fun p hp => ?_, fun a ha => ?_⟩
@@ -54,10 +66,15 @@ theorem isFn (hf : Vr f) (hg : Vr g) : D0 fun A c => IsFn (f A c) (g A c) := by
       exact h3 _ hb' t ht b' hb rfl
 
 theorem eqApp (hf : Vr f) (hg : Vr g) (hh : Vr h) : D0 fun A c => h A c = app (f A c) (g A c) := by
-  refine (D0.and (.ball (P := fun A c w => w ∈ app (f A c) (g A c)) hh (.memApp hf.init hg.init ⟨_, fun _ _ => rfl⟩))
-    (.ball (P := fun A c p => ∀ t, t ∈ p → ∀ y, y ∈ t → p = opair (g A c) y → ∀ w, w ∈ y → w ∈ h A c) hf
-      (.ball ⟨_, fun _ _ => rfl⟩ (.ball ⟨_, fun _ _ => rfl⟩ (.imp (.isOpair ⟨_, fun _ _ => rfl⟩ hg.init.init.init ⟨_, fun _ _ => rfl⟩)
-        (.ball ⟨_, fun _ _ => rfl⟩ (.mem ⟨_, fun _ _ => rfl⟩ hh.init.init.init.init))))))).congr fun A c => ?_
+  refine (D0.and (.ball (P := fun A c w => w ∈ app (f A c) (g A c)) hh
+    (.memApp hf.init hg.init ⟨_, fun _ _ => rfl⟩))
+    (.ball (P := fun A c p =>
+      ∀ t, t ∈ p → ∀ y, y ∈ t → p = opair (g A c) y → ∀ w, w ∈ y → w ∈ h A c) hf
+      (.ball ⟨_, fun _ _ => rfl⟩
+        (.ball ⟨_, fun _ _ => rfl⟩
+          (.imp (.isOpair ⟨_, fun _ _ => rfl⟩ hg.init.init.init ⟨_, fun _ _ => rfl⟩)
+            (.ball ⟨_, fun _ _ => rfl⟩ (.mem ⟨_, fun _ _ => rfl⟩ hh.init.init.init.init))))))).congr
+            fun A c => ?_
   constructor
   · intro e
     refine ⟨fun w hw => e ▸ hw, ?_⟩
@@ -68,10 +85,16 @@ theorem eqApp (hf : Vr f) (hg : Vr g) (hh : Vr h) : D0 fun A c => h A c = app (f
     obtain ⟨y, hy, hw⟩ := mem_app.1 hw
     exact h2 _ hy (upair (g A c) y) (by rw [opair]; simp) y (by simp) rfl w hw
 
-theorem appMemApp (hf : Vr f) (hg : Vr g) (hh : Vr h) (hk : Vr k) : D0 fun A c => app (f A c) (g A c) ∈ app (h A c) (k A c) := by
-  refine (D0.bex (P := fun A c p => ∃ t, t ∈ p ∧ ∃ y, y ∈ t ∧ p = opair (k A c) y ∧ ∃ w, w ∈ y ∧ w = app (f A c) (g A c)) hh
-    (.bex ⟨_, fun _ _ => rfl⟩ (.bex ⟨_, fun _ _ => rfl⟩ (.and (.isOpair ⟨_, fun _ _ => rfl⟩ hk.init.init.init ⟨_, fun _ _ => rfl⟩)
-      (.bex ⟨_, fun _ _ => rfl⟩ (.eqApp hf.init.init.init.init hg.init.init.init.init ⟨_, fun _ _ => rfl⟩)))))).congr fun A c => ?_
+theorem appMemApp (hf : Vr f) (hg : Vr g) (hh : Vr h) (hk : Vr k) :
+    D0 fun A c => app (f A c) (g A c) ∈ app (h A c) (k A c) := by
+  refine (D0.bex (P := fun A c p =>
+    ∃ t, t ∈ p ∧ ∃ y, y ∈ t ∧ p = opair (k A c) y ∧ ∃ w, w ∈ y ∧ w = app (f A c) (g A c)) hh
+    (.bex ⟨_, fun _ _ => rfl⟩
+      (.bex ⟨_, fun _ _ => rfl⟩
+        (.and (.isOpair ⟨_, fun _ _ => rfl⟩ hk.init.init.init ⟨_, fun _ _ => rfl⟩)
+          (.bex ⟨_, fun _ _ => rfl⟩
+            (.eqApp hf.init.init.init.init hg.init.init.init.init
+              ⟨_, fun _ _ => rfl⟩)))))).congr fun A c => ?_
   rw [mem_app]
   constructor
   · rintro ⟨y, h1, h2⟩
@@ -79,7 +102,8 @@ theorem appMemApp (hf : Vr f) (hg : Vr g) (hh : Vr h) (hk : Vr k) : D0 fun A c =
   · rintro ⟨p, h1, t, -, y, -, rfl, w, h2, rfl⟩
     exact ⟨y, h1, h2⟩
 
-theorem up {P : ∀ A : ZModel.{u}, (Fin n → A) → Prop} (h : D0 P) : UP.{u} P := let ⟨φ, _, h⟩ := h; ⟨φ, h⟩
+theorem up {P : ∀ A : ZModel.{u}, (Fin n → A) → Prop} (h : D0 P) : UP.{u} P :=
+  let ⟨φ, _, h⟩ := h; ⟨φ, h⟩
 
 end D0
 
@@ -88,9 +112,9 @@ macro_rules | `(tactic| d0_step) => `(tactic| refine D0.appMemApp ?_ ?_ ?_ ?_)
 macro_rules | `(tactic| d0_step) => `(tactic| refine D0.isFn ?_ ?_)
 
 /-- An elementary embedding between transitive sets preserves bounded formulas. -/
-theorem SetEmb.d0_iff {V : Type u} [L.Structure V] [IsZF V] {j M N : V} (h : SetEmb j M N) (hM : IsTrans M) (hN : IsTrans N)
-    {P : ∀ A : ZModel.{u}, (Fin n → A) → Prop} (hP : D0 P) (c : Fin n → V) (hc : ∀ i, c i ∈ M) :
-    P ⟨V⟩ (fun i => app j (c i)) ↔ P ⟨V⟩ c := by
+theorem SetEmb.d0_iff {V : Type u} [L.Structure V] [IsZF V] {j M N : V} (h : SetEmb j M N)
+    (hM : IsTrans M) (hN : IsTrans N) {P : ∀ A : ZModel.{u}, (Fin n → A) → Prop} (hP : D0 P)
+    (c : Fin n → V) (hc : ∀ i, c i ∈ M) : P ⟨V⟩ (fun i => app j (c i)) ↔ P ⟨V⟩ c := by
   obtain ⟨φ, hφ, h1⟩ := hP
   refine (h1 ⟨V⟩ _).trans (Iff.trans ?_ (h1 ⟨V⟩ c).symm)
   have h2 := (setEmb hM).realize_delta0 hφ fun i => ⟨c i, hc i⟩

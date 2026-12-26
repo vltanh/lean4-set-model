@@ -8,19 +8,19 @@ public import Mathlib.ModelTheory.ElementarySubstructures
 # Elementary submodels inside a model of set theory
 
 Let `B` be a transitive set closed under pairs and subsets of products, `g` a choice function on the
-nonempty subsets of `B`, and `c ∈ B`. The structure `(B, ∈, g, c)` stands for a rank-initial segment of the
-universe with a well-order (`g D` is the least element of `D`) and parameters coded in `c`.
+nonempty subsets of `B`, and `c ∈ B`. The structure `(B, ∈, g, c)` stands for a rank-initial segment
+of the universe with a well-order (`g D` is the least element of `D`) and parameters coded in `c`.
 
 * `Sk B g c` is the countable set of its Skolem functions `B → B`: the least set of functions that
-  contains the identity, the two projections of pairs, the constant `c`, the truth functions of `∈` and `=`
-  and of the propositional connectives, and is closed under composition, pairing and the choice of
-  witnesses.
-* `IsElem B g c X` says that `X` is an elementary submodel: a nonempty subset of `B` closed under pairs and
-  Skolem functions.
-* `SkF` and `SkP` are the operations and the predicates on `B` given by Skolem functions; they contain the
-  truth in any element of `B` of every formula of the language (`SkP.rIn`). So the elements of
-  an elementary submodel in `V_Θ`, for a reflecting `Θ` coded in `c`, form an elementary submodel of the
-  universe (`IsElem.elementary`).
+  contains the identity, the two projections of pairs, the constant `c`, the truth functions of `∈`
+  and `=` and of the propositional connectives, and is closed under composition, pairing and the
+  choice of witnesses.
+* `IsElem B g c X` says that `X` is an elementary submodel: a nonempty subset of `B` closed under
+  pairs and Skolem functions.
+* `SkF` and `SkP` are the operations and the predicates on `B` given by Skolem functions; they
+  contain the truth in any element of `B` of every formula of the language (`SkP.rIn`). So the
+  elements of an elementary submodel in `V_Θ`, for a reflecting `Θ` coded in `c`, form an elementary
+  submodel of the universe (`IsElem.elementary`).
 -/
 
 @[expose] public section
@@ -51,7 +51,8 @@ noncomputable def psnd (x : V) : V := sUnion (sep (sUnion x) fun b => ∃ a, x =
   · rintro ⟨y, hy, hz⟩
     obtain ⟨-, d, h⟩ := (mem_sep).1 hy
     rwa [(opair_inj.1 h).1]
-  · exact fun hz => ⟨a, (mem_sep).2 ⟨mem_sUnion.2 ⟨upair a a, by simp [opair], by simp⟩, b, rfl⟩, hz⟩
+  · exact fun hz => ⟨a, (mem_sep).2 ⟨mem_sUnion.2 ⟨upair a a, by simp [opair], by simp⟩, b, rfl⟩,
+      hz⟩
 
 @[simp] theorem psnd_opair (a b : V) : psnd (opair a b) = b := ext fun z => by
   rw [psnd, mem_sUnion]
@@ -59,7 +60,8 @@ noncomputable def psnd (x : V) : V := sUnion (sep (sUnion x) fun b => ∃ a, x =
   · rintro ⟨y, hy, hz⟩
     obtain ⟨-, d, h⟩ := (mem_sep).1 hy
     rwa [(opair_inj.1 h).2]
-  · exact fun hz => ⟨b, (mem_sep).2 ⟨mem_sUnion.2 ⟨upair a b, by simp [opair], by simp⟩, a, rfl⟩, hz⟩
+  · exact fun hz => ⟨b, (mem_sep).2 ⟨mem_sUnion.2 ⟨upair a b, by simp [opair], by simp⟩, a, rfl⟩,
+      hz⟩
 
 @[defn] protected theorem DT.pfst {f : (Fin n → V) → V} (hf : DT f) : DT fun c => pfst (f c) := by
   unfold SetModel.pfst; prove_def
@@ -86,7 +88,8 @@ theorem psnd_of_ne {x : V} (h : ¬ ∃ a b, x = opair a b) : psnd x = ∅ := by
 /-- The truth value of `p`: the empty set if `p` is true. -/
 noncomputable def tr (p : Prop) : V := sep (succ ∅) fun _ => ¬ p
 
-@[defn] protected theorem DT.tr {P : (Fin n → V) → Prop} (hP : DP P) : DT fun c => tr (V := V) (P c) := by
+@[defn] protected theorem DT.tr {P : (Fin n → V) → Prop} (hP : DP P) :
+    DT fun c => tr (V := V) (P c) := by
   have hP' : DP fun c : Fin (n + 1) → V => P (Fin.init c) := hP.init
   unfold SetModel.tr; prove_def
 
@@ -206,7 +209,8 @@ theorem Sk.isFunc (hB : IsAlg B g c) {f : V} (hf : f ∈ Sk B g c) : IsFunc f B 
     · exact hB.const_mem
     all_goals exact hB.tr_mem _
   · simp only [skOp, mem_union, mem_upair, or_self] at hk
-    rcases hk with (rfl | rfl) | rfl <;> refine (isFn_lam _).isFunc fun x hx => ?_ <;> rw [app_lam hx]
+    rcases hk with (rfl | rfl) | rfl <;> refine (isFn_lam _).isFunc fun x hx => ?_ <;>
+      rw [app_lam hx]
     · exact hf.app_mem (hh.app_mem hx)
     · exact hB.opair_mem _ _ (hf.app_mem hx) (hh.app_mem hx)
     · exact hB.choice.app_mem (mem_power.2 fun z hz => ((mem_sep).1 hz).1)
@@ -239,9 +243,11 @@ theorem id : SkF B g c fun x => x :=
   ⟨_, skBase_subset _ (by simp [skBase]), fun x hx => (app_lam (F := fun x => x) hx).symm⟩
 
 theorem const : SkF B g c fun _ => c :=
-  ⟨lam B fun _ => c, skBase_subset _ (by simp [skBase]), fun x hx => (app_lam (F := fun _ => c) hx).symm⟩
+  ⟨lam B fun _ => c, skBase_subset _ (by simp [skBase]),
+    fun x hx => (app_lam (F := fun _ => c) hx).symm⟩
 
-theorem comp (hB : IsAlg B g c) (hF : SkF B g c F) (hG : SkF B g c G) : SkF B g c fun x => F (G x) := by
+theorem comp (hB : IsAlg B g c) (hF : SkF B g c F) (hG : SkF B g c G) :
+    SkF B g c fun x => F (G x) := by
   obtain ⟨f, hf, h⟩ := hF
   obtain ⟨k, hk, h'⟩ := hG
   exact ⟨_, Sk.comp_mem hf hk, fun x hx => by
@@ -275,17 +281,20 @@ theorem congr (h : SkP B g c P) (h' : ∀ x, x ∈ B → (Q x ↔ P x)) : SkP B 
 
 /-- A predicate given by a basic Skolem function. -/
 theorem of_base (hB : IsAlg B g c) (hP : DP fun d : Fin 1 → V => P (d 0))
-    (h : lam B (fun x => tr (P x)) ∈ skBase B c) (hF : SkF B g c F) : SkP B g c fun x => P (F x) := by
+    (h : lam B (fun x => tr (P x)) ∈ skBase B c) (hF : SkF B g c F) :
+    SkP B g c fun x => P (F x) := by
   obtain ⟨f, hf, h'⟩ := hF
   have hP' : ∀ {n : ℕ} {f : (Fin n → V) → V}, DT f → DP fun c => P (f c) := fun hf => DP.comp₁ hP hf
   refine ⟨_, Sk.comp_mem (skBase_subset _ h) hf, fun x hx => ?_⟩
   dsimp only; rw [app_lam hx, app_lam (Sk.app_mem hB hf hx), tr_eq_empty, h' x hx]
 
-theorem mem (hB : IsAlg B g c) (hF : SkF B g c F) (hG : SkF B g c G) : SkP B g c fun x => F x ∈ G x :=
+theorem mem (hB : IsAlg B g c) (hF : SkF B g c F) (hG : SkF B g c G) :
+    SkP B g c fun x => F x ∈ G x :=
   (of_base hB (P := fun x => pfst x ∈ psnd x) (by prove_def) (by simp [skBase])
     (hF.pair hG)).congr fun x _ => by simp
 
-theorem eq (hB : IsAlg B g c) (hF : SkF B g c F) (hG : SkF B g c G) : SkP B g c fun x => F x = G x :=
+theorem eq (hB : IsAlg B g c) (hF : SkF B g c F) (hG : SkF B g c G) :
+    SkP B g c fun x => F x = G x :=
   (of_base hB (P := fun x => pfst x = psnd x) (by prove_def) (by simp [skBase])
     (hF.pair hG)).congr fun x _ => by simp
 
@@ -294,23 +303,29 @@ theorem not (hB : IsAlg B g c) (h : SkP B g c P) : SkP B g c fun x => ¬ P x := 
   exact (of_base hB (P := fun x => x ≠ ∅) (by prove_def) (by simp [skBase])
     ⟨f, hf, fun _ _ => rfl⟩).congr fun x hx => not_congr (h x hx)
 
-theorem and (hB : IsAlg B g c) (hP : SkP B g c P) (hQ : SkP B g c Q) : SkP B g c fun x => P x ∧ Q x := by
+theorem and (hB : IsAlg B g c) (hP : SkP B g c P) (hQ : SkP B g c Q) :
+    SkP B g c fun x => P x ∧ Q x := by
   obtain ⟨f, hf, h⟩ := hP
   obtain ⟨k, hk, h'⟩ := hQ
   exact (of_base hB (P := fun x => pfst x = ∅ ∧ psnd x = ∅) (by prove_def)
-    (by simp [skBase]) (SkF.pair ⟨f, hf, fun _ _ => rfl⟩ ⟨k, hk, fun _ _ => rfl⟩)).congr fun x hx => by
+    (by simp [skBase]) (SkF.pair ⟨f, hf, fun _ _ => rfl⟩ ⟨k, hk, fun _ _ => rfl⟩)).congr fun x
+      hx => by
       simp [h x hx, h' x hx]
 
-theorem or (hB : IsAlg B g c) (hP : SkP B g c P) (hQ : SkP B g c Q) : SkP B g c fun x => P x ∨ Q x :=
+theorem or (hB : IsAlg B g c) (hP : SkP B g c P) (hQ : SkP B g c Q) :
+    SkP B g c fun x => P x ∨ Q x :=
   (not hB (and hB (not hB hP) (not hB hQ))).congr fun _ _ => by tauto
 
-theorem imp (hB : IsAlg B g c) (hP : SkP B g c P) (hQ : SkP B g c Q) : SkP B g c fun x => P x → Q x :=
+theorem imp (hB : IsAlg B g c) (hP : SkP B g c P) (hQ : SkP B g c Q) :
+    SkP B g c fun x => P x → Q x :=
   (not hB (and hB hP (not hB hQ))).congr fun _ _ => by tauto
 
-theorem iff (hB : IsAlg B g c) (hP : SkP B g c P) (hQ : SkP B g c Q) : SkP B g c fun x => P x ↔ Q x :=
+theorem iff (hB : IsAlg B g c) (hP : SkP B g c P) (hQ : SkP B g c Q) :
+    SkP B g c fun x => P x ↔ Q x :=
   (and hB (imp hB hP hQ) (imp hB hQ hP)).congr fun _ _ => by tauto
 
-theorem comp (hB : IsAlg B g c) (hP : SkP B g c P) (hG : SkF B g c G) : SkP B g c fun x => P (G x) := by
+theorem comp (hB : IsAlg B g c) (hP : SkP B g c P) (hG : SkF B g c G) :
+    SkP B g c fun x => P (G x) := by
   obtain ⟨f, hf, h⟩ := hP
   obtain ⟨k, hk, h'⟩ := hG
   exact ⟨_, Sk.comp_mem hf hk, fun x hx => by
@@ -380,8 +395,9 @@ theorem opair_mem_cut {f x W W' u v : V} : opair u v ∈ cut f (opair x (opair W
   · rintro ⟨h1, h2, rfl⟩; exact ⟨u, h1, h2, rfl⟩
 
 theorem skF_cut (hB : IsAlg B g c) {f : V} (hf : f ∈ Sk B g c) : SkF B g c (cut f) := by
-  have hmem : ∀ z, z ∈ B → cut f z ∈ B := fun z hz => hB.subset_mem _ _ (fun p hp => ((mem_sep).1 hp).1)
-    (hB.prod_mem _ _ (hB.pfst_mem (hB.psnd_mem hz)) (hB.psnd_mem (hB.psnd_mem hz)))
+  have hmem : ∀ z, z ∈ B → cut f z ∈ B :=
+    fun z hz => hB.subset_mem _ _ (fun p hp => ((mem_sep).1 hp).1)
+      (hB.prod_mem _ _ (hB.pfst_mem (hB.psnd_mem hz)) (hB.psnd_mem (hB.psnd_mem hz)))
   refine SkF.of_graph hB hmem ?_
   have key : SkP B g c fun z => ∀ p, p ∈ B → (p ∈ psnd z ↔ ∃ u, u ∈ B ∧ ∃ v, v ∈ B ∧
       (p = opair u v ∧ (u ∈ pfst (psnd (pfst z)) ∧ (v ∈ psnd (psnd (pfst z)) ∧
@@ -409,7 +425,8 @@ theorem skF_cut (hB : IsAlg B g c) {f : V} (hf : f ∈ Sk B g c) : SkF B g c (cu
     refine ext fun p => ?_
     by_cases hp : p ∈ B
     · rw [h p hp, h3]
-    · exact ⟨fun h' => (hp (hB.trans _ h2 _ h')).elim, fun h' => (hp (hB.trans _ (hmem _ h1) _ h')).elim⟩
+    · exact ⟨fun h' => (hp (hB.trans _ h2 _ h')).elim,
+        fun h' => (hp (hB.trans _ (hmem _ h1) _ h')).elim⟩
 
 /-- The truth in an element of `B` of a formula of the language. -/
 theorem SkP.rIn (hB : IsAlg B g c) {n : ℕ} (φ : L.BoundedFormula Empty n) : ∀ {A : V → V}
@@ -448,8 +465,8 @@ theorem SkP.rIn (hB : IsAlg B g c) {n : ℕ} (φ : L.BoundedFormula Empty n) : �
 /-! ### Elementary submodels -/
 
 variable (B g c) in
-/-- The class `X` is an elementary submodel of `(B, ∈, g, c)`: it is a nonempty part of `B` closed under pairs
-and under the Skolem functions. -/
+/-- The class `X` is an elementary submodel of `(B, ∈, g, c)`: it is a nonempty part of `B` closed
+under pairs and under the Skolem functions. -/
 structure SkClosed (X : V → Prop) : Prop where
   subset : ∀ x, X x → x ∈ B
   nonempty : ∃ x, X x
@@ -458,8 +475,9 @@ structure SkClosed (X : V → Prop) : Prop where
 
 variable (B g c) in
 /-- The set `X` is an elementary submodel of `(B, ∈, g, c)`. -/
-def IsElem (X : V) : Prop := X ⊆ B ∧ (∃ x, x ∈ X) ∧ (∀ x y, x ∈ X → y ∈ X → SetModel.opair x y ∈ X) ∧
-  ∀ f, f ∈ Sk B g c → ∀ x, x ∈ X → SetModel.app f x ∈ X
+def IsElem (X : V) : Prop :=
+  X ⊆ B ∧ (∃ x, x ∈ X) ∧ (∀ x y, x ∈ X → y ∈ X → SetModel.opair x y ∈ X) ∧
+    ∀ f, f ∈ Sk B g c → ∀ x, x ∈ X → SetModel.app f x ∈ X
 
 @[defn] protected theorem DP.isElem {b g c x : (Fin n → V) → V} (hb : DT b) (hg : DT g) (hc : DT c)
     (hx : DT x) : DP fun d => IsElem (b d) (g d) (c d) (x d) := by unfold IsElem; prove_def
@@ -471,7 +489,8 @@ namespace SkClosed
 
 variable {X : V → Prop}
 
-theorem skF (hX : SkClosed B g c X) {F : V → V} (hF : SkF B g c F) {x : V} (hx : X x) : X (F x) := by
+theorem skF (hX : SkClosed B g c X) {F : V → V} (hF : SkF B g c F) {x : V} (hx : X x) :
+    X (F x) := by
   obtain ⟨f, hf, h⟩ := hF
   rw [h x (hX.subset x hx)]; exact hX.app f hf x hx
 
@@ -522,16 +541,16 @@ theorem SkClosed.tup {X : V → Prop} (hX : SkClosed B g c X) {e : V} (he : X e)
   | 0, _, _ => he
   | _ + 1, _, h => hX.opair _ _ (hX.tup he _ fun _ => h _) (h _)
 
-/-- The elements in `V_Θ` of an elementary submodel form an elementary submodel of the universe, when `Θ`
-reflects all formulas and `V_Θ` is definable in the algebra. -/
-noncomputable def SkClosed.elementary (hB : IsAlg B g c) {X : V → Prop} (hX : SkClosed B g c X) {Θ : V}
-    (hΘ : SkF B g c fun _ => Vs Θ) (hr : ∀ (n : ℕ) (φ : L.BoundedFormula Empty n), Reflects φ Θ) :
-    L.ElementarySubstructure V :=
+/-- The elements in `V_Θ` of an elementary submodel form an elementary submodel of the universe,
+when `Θ` reflects all formulas and `V_Θ` is definable in the algebra. -/
+noncomputable def SkClosed.elementary (hB : IsAlg B g c) {X : V → Prop}
+    (hX : SkClosed B g c X) {Θ : V} (hΘ : SkF B g c fun _ => Vs Θ)
+    (hr : ∀ (n : ℕ) (φ : L.BoundedFormula Empty n), Reflects φ Θ) : L.ElementarySubstructure V :=
   Substructure.toElementarySubstructure ⟨{x | X x ∧ x ∈ Vs Θ}, fun f => f.elim⟩ fun n φ x a ha => by
     have hd : (default : Empty → V) = Empty.elim := Subsingleton.elim _ _
     rw [hd] at ha ⊢
     let c' : Fin n → V := fun i => (x i : V)
-    have hc' : ∀ i, X (c' i) ∧ c' i ∈ Vs Θ := fun i => (x i).2
+    have hc' : ∀ i, X (c' i) ∧ c' i ∈ Vs Θ := fun i => (x i).property
     -- a witness in `V_Θ`
     have h1 : ∃ u, u ∈ Vs Θ ∧ RIn (Vs Θ) φ (Fin.snoc c' u) := by
       have h2 := (hr n (∼(∀' ∼φ)) c' fun i => (hc' i).2).2 (by
@@ -544,14 +563,17 @@ noncomputable def SkClosed.elementary (hB : IsAlg B g c) {X : V → Prop} (hX : 
     obtain ⟨v, hv, hv'⟩ := exists_tup_proj hB e n
     have hBX := hX.skF hΘ he
     have hBB := hX.subset _ hBX
-    obtain ⟨u, hu, hu', h3⟩ := hX.exists_mem hB (P := fun x u => u ∈ Vs Θ ∧ RIn (Vs Θ) φ (Fin.snoc (fun i => v i x) u))
-      (SkP.and hB (SkP.mem hB (SkF.snd hB .id) hΘ) ((SkP.rIn hB φ (A := fun _ => Vs Θ)
-        (v := Fin.snoc (fun i z => v i (pfst z)) psnd) hΘ fun i => by
+    obtain ⟨u, hu, hu', h3⟩ :=
+      hX.exists_mem hB (P := fun x u => u ∈ Vs Θ ∧ RIn (Vs Θ) φ (Fin.snoc (fun i => v i x) u))
+        (SkP.and hB (SkP.mem hB (SkF.snd hB .id) hΘ)
+          ((SkP.rIn hB φ (A := fun _ => Vs Θ) (v := Fin.snoc (fun i z => v i (pfst z)) psnd)
+            hΘ fun i => by
           refine Fin.lastCases ?_ (fun i => ?_) i
           · simpa using SkF.snd hB .id
           · simpa using SkF.comp hB (hv i) (SkF.fst hB .id)).congr fun z _ =>
-            iff_of_eq (congrArg _ (funext fun i => by refine Fin.lastCases ?_ (fun i => ?_) i <;> simp))))
-      (hX.tup he c' fun i => (hc' i).1) (by
+            iff_of_eq
+              (congrArg _ (funext fun i => by refine Fin.lastCases ?_ (fun i => ?_) i <;> simp))))
+              (hX.tup he c' fun i => (hc' i).1) (by
         obtain ⟨u, hu, h⟩ := h1
         exact ⟨u, hB.trans _ hBB _ hu, hu, by simpa only [hv'] using h⟩)
     simp only [hv'] at h3
@@ -561,8 +583,8 @@ noncomputable def SkClosed.elementary (hB : IsAlg B g c) {X : V → Prop} (hX : 
     · simpa using (hc' i).2
 
 theorem SkClosed.mem_elementary (hB : IsAlg B g c) {X : V → Prop} (hX : SkClosed B g c X) {Θ : V}
-    (hΘ : SkF B g c fun _ => Vs Θ) (hr : ∀ (n : ℕ) (φ : L.BoundedFormula Empty n), Reflects φ Θ) {x : V} :
-    x ∈ hX.elementary hB hΘ hr ↔ X x ∧ x ∈ Vs Θ := Iff.rfl
+    (hΘ : SkF B g c fun _ => Vs Θ) (hr : ∀ (n : ℕ) (φ : L.BoundedFormula Empty n), Reflects φ Θ)
+    {x : V} : x ∈ hX.elementary hB hΘ hr ↔ X x ∧ x ∈ Vs Θ := Iff.rfl
 
 /-! ### Hulls -/
 
@@ -586,8 +608,8 @@ theorem mem_hul {X Y z : V} : z ∈ hul B g c X Y ↔
   · rintro ⟨f, hf, x, hx, y, hy, rfl⟩
     exact ⟨opair f (opair x y), opair_mem_prod.2 ⟨hf, opair_mem_prod.2 ⟨hx, hy⟩⟩, by simp⟩
 
-theorem hul_of_skF (hB : IsAlg B g c) {F : V → V} (hF : SkF B g c F) {X Y x y : V} (hX : X ⊆ B) (hY : Y ⊆ B)
-    (hx : x ∈ X) (hy : y ∈ Y) : F (opair x y) ∈ hul B g c X Y := by
+theorem hul_of_skF (hB : IsAlg B g c) {F : V → V} (hF : SkF B g c F) {X Y x y : V} (hX : X ⊆ B)
+    (hY : Y ⊆ B) (hx : x ∈ X) (hy : y ∈ Y) : F (opair x y) ∈ hul B g c X Y := by
   obtain ⟨f, hf, h⟩ := hF
   exact mem_hul.2 ⟨f, hf, x, hx, y, hy, h _ (hB.opair_mem _ _ (hX x hx) (hY y hy))⟩
 
@@ -601,11 +623,13 @@ theorem subset_hul_right (hB : IsAlg B g c) {X Y : V} (hX : X ⊆ B) (hY : Y ⊆
   obtain ⟨x, hx⟩ := h
   simpa using hul_of_skF hB (SkF.snd hB .id) hX hY hx hy
 
-/-- The hull of an elementary submodel `X` and a set `Y` any two elements of which are values of Skolem
-functions at a third one. -/
-theorem isElem_hul (hB : IsAlg B g c) {X Y : V} (hX : IsElem B g c X) (hY : Y ⊆ B) (hY0 : ∃ y, y ∈ Y)
-    (hY2 : ∀ y y', y ∈ Y → y' ∈ Y → ∃ w, w ∈ Y ∧ ∃ F G : V → V, SkF B g c F ∧ SkF B g c G ∧
-      y = F w ∧ y' = G w) : IsElem B g c (hul B g c X Y) := by
+/-- The hull of an elementary submodel `X` and a set `Y` any two elements of which are values of
+Skolem functions at a third one. -/
+theorem isElem_hul (hB : IsAlg B g c) {X Y : V} (hX : IsElem B g c X) (hY : Y ⊆ B)
+    (hY0 : ∃ y, y ∈ Y) (hY2 :
+    ∀ y y', y ∈ Y → y' ∈ Y →
+    ∃ w, w ∈ Y ∧ ∃ F G : V → V, SkF B g c F ∧ SkF B g c G ∧ y = F w ∧ y' = G w) :
+    IsElem B g c (hul B g c X Y) := by
   have hXB := hX.1
   refine ⟨fun z hz => ?_, ?_, fun z z' hz hz' => ?_, fun k hk z hz => ?_⟩
   · obtain ⟨f, hf, x, hx, y, hy, rfl⟩ := mem_hul.1 hz
@@ -615,8 +639,9 @@ theorem isElem_hul (hB : IsAlg B g c) {X Y : V} (hX : IsElem B g c X) (hY : Y �
   · obtain ⟨f, hf, x, hx, y, hy, rfl⟩ := mem_hul.1 hz
     obtain ⟨f', hf', x', hx', y', hy', rfl⟩ := mem_hul.1 hz'
     obtain ⟨w, hw, F, G, hF, hG, rfl, rfl⟩ := hY2 y y' hy hy'
-    have h := hul_of_skF hB (F := fun z => opair (SetModel.app f (opair (pfst (pfst z)) (F (psnd z))))
-      (SetModel.app f' (opair (psnd (pfst z)) (G (psnd z))))) (by prove_sk) hXB hY
+    have h := hul_of_skF hB
+      (F := fun z => opair (SetModel.app f (opair (pfst (pfst z)) (F (psnd z))))
+        (SetModel.app f' (opair (psnd (pfst z)) (G (psnd z))))) (by prove_sk) hXB hY
         (hX.2.2.1 x x' hx hx') hw
     simpa using h
   · obtain ⟨f, hf, x, hx, y, hy, rfl⟩ := mem_hul.1 hz
@@ -636,7 +661,8 @@ theorem isElem_hul_pair (hB : IsAlg B g c) {X Y : V} (hX : IsElem B g c X) (hY :
 variable (B g c) in
 /-- The least elementary submodel that contains `S`. -/
 noncomputable def Hull (S : V) : V :=
-  clo (fun x y => upair (opair x y) (opair x y) ∪ repl (Sk B g c) fun f => SetModel.app f (opair x y)) S
+  clo (fun x y => upair (opair x y) (opair x y) ∪
+    repl (Sk B g c) fun f => SetModel.app f (opair x y)) S
 
 @[defn] protected theorem DT.Hull {b g c s : (Fin n → V) → V} (hb : DT b) (hg : DT g) (hc : DT c)
     (hs : DT s) : DT fun d => Hull (b d) (g d) (c d) (s d) := by unfold SetModel.Hull; prove_def
@@ -657,7 +683,8 @@ theorem isElem_Hull (hB : IsAlg B g c) {S : V} (hS : S ⊆ B) (h0 : ∃ x, x ∈
     IsElem B g c (Hull B g c S) := by
   have hBB : IsElem B g c B := ⟨Subset.refl _, ⟨c, hB.const_mem⟩, hB.opair_mem, fun f hf x hx =>
     Sk.app_mem hB hf hx⟩
-  have hp : ∀ x y, x ∈ Hull B g c S → y ∈ Hull B g c S → opair x y ∈ Hull B g c S := fun x y hx hy =>
+  have hp : ∀ x y, x ∈ Hull B g c S → y ∈ Hull B g c S → opair x y ∈ Hull B g c S :=
+      fun x y hx hy =>
     clo_closed hull_op hx hy _ (mem_union.2 (.inl (by simp)))
   refine ⟨Hull_subset hS hBB, let ⟨x, hx⟩ := h0; ⟨x, subset_Hull x hx⟩, hp, fun f hf x hx => ?_⟩
   -- `f x` is `f' ⟨x, x⟩` for a Skolem function `f'`
@@ -676,11 +703,12 @@ theorem isTrans_mem_Vs {l x y : V} (hl : IsLim l) (h : x ⊆ y) (hy : y ∈ Vs l
   (mem_Vs hl.1).2 ((isOrd_rk x).mem_of_subset_of_mem hl.1 (rk_mono h) ((mem_Vs hl.1).1 hy))
 
 theorem power_mem_Vs {l x : V} (hl : IsLim l) (hx : x ∈ Vs l) : power x ∈ Vs l := by
-  refine (mem_Vs hl.1).2 ((isOrd_rk _).mem_of_subset_of_mem hl.1 (rk_subset (isOrd_rk x).succ fun y hy => ?_)
-    (hl.2.2 _ ((mem_Vs hl.1).1 hx)))
+  refine (mem_Vs hl.1).2 ((isOrd_rk _).mem_of_subset_of_mem hl.1
+    (rk_subset (isOrd_rk x).succ fun y hy => ?_) (hl.2.2 _ ((mem_Vs hl.1).1 hx)))
   exact ((isOrd_rk y).mem_succ_iff (isOrd_rk x)).2 (rk_mono (mem_power.1 hy))
 
-theorem upair_mem_Vs {l x y : V} (hl : IsLim l) (hx : x ∈ Vs l) (hy : y ∈ Vs l) : upair x y ∈ Vs l := by
+theorem upair_mem_Vs {l x y : V} (hl : IsLim l) (hx : x ∈ Vs l) (hy : y ∈ Vs l) :
+    upair x y ∈ Vs l := by
   have hx := (mem_Vs hl.1).1 hx
   have hy := (mem_Vs hl.1).1 hy
   have hO := (isOrd_rk x).union (isOrd_rk y)
@@ -696,19 +724,22 @@ theorem upair_mem_Vs {l x y : V} (hl : IsLim l) (hx : x ∈ Vs l) (hy : y ∈ Vs
   · exact ((isOrd_rk _).mem_succ_iff hO).2 fun w hw => mem_union.2 (.inl hw)
   · exact ((isOrd_rk _).mem_succ_iff hO).2 fun w hw => mem_union.2 (.inr hw)
 
-theorem opair_mem_Vs {l x y : V} (hl : IsLim l) (hx : x ∈ Vs l) (hy : y ∈ Vs l) : opair x y ∈ Vs l :=
+theorem opair_mem_Vs {l x y : V} (hl : IsLim l) (hx : x ∈ Vs l) (hy : y ∈ Vs l) :
+    opair x y ∈ Vs l :=
   upair_mem_Vs hl (upair_mem_Vs hl hx hx) (upair_mem_Vs hl hx hy)
 
 theorem union_mem_Vs {l x y : V} (hl : IsLim l) (hx : x ∈ Vs l) (hy : y ∈ Vs l) : x ∪ y ∈ Vs l := by
   have h := upair_mem_Vs hl hx hy
   rw [show x ∪ y = sUnion (upair x y) from ext fun z => by simp]
-  refine (mem_Vs hl.1).2 ((isOrd_rk _).mem_of_subset_of_mem hl.1 (rk_subset (isOrd_rk _) fun z hz => ?_)
-    ((mem_Vs hl.1).1 h))
+  refine (mem_Vs hl.1).2 ((isOrd_rk _).mem_of_subset_of_mem hl.1
+    (rk_subset (isOrd_rk _) fun z hz => ?_) ((mem_Vs hl.1).1 h))
   obtain ⟨w, hw, hz⟩ := mem_sUnion.1 hz
   exact (isOrd_rk _).trans (rk_mem hz) (rk_mem hw)
 
-theorem prod_mem_Vs {l x y : V} (hl : IsLim l) (hx : x ∈ Vs l) (hy : y ∈ Vs l) : prod x y ∈ Vs l := by
-  refine isTrans_mem_Vs hl (fun p hp => ?_) (power_mem_Vs hl (power_mem_Vs hl (union_mem_Vs hl hx hy)))
+theorem prod_mem_Vs {l x y : V} (hl : IsLim l) (hx : x ∈ Vs l) (hy : y ∈ Vs l) :
+    prod x y ∈ Vs l := by
+  refine isTrans_mem_Vs hl (fun p hp => ?_)
+    (power_mem_Vs hl (power_mem_Vs hl (union_mem_Vs hl hx hy)))
   obtain ⟨a, b, ha, hb, rfl⟩ := mem_prod.1 hp
   refine mem_power.2 fun z hz => mem_power.2 fun w hw => mem_union.2 ?_
   rcases mem_upair.1 hz with rfl | rfl <;> rcases mem_upair.1 hw with rfl | rfl <;> tauto
@@ -758,12 +789,13 @@ theorem exists_isAlg {l : V} (hl : IsLim l) : ∃ g, ∀ c, c ∈ Vs l → IsAlg
     by_cases h : D = ∅
     · rw [show sep (app g D) (fun _ => D ≠ ∅) = ∅ from ext fun z => by rw [mem_sep]; simp [h] ]
       exact ord_mem_Vs hl h0
-    · rw [show sep (app g D) (fun _ => D ≠ ∅) = app g D from ext fun z => by rw [mem_sep]; simp [h] ]
+    · rw [show sep (app g D) (fun _ => D ≠ ∅) = app g D
+        from ext fun z => by rw [mem_sep]; simp [h] ]
       exact mem_power.1 hD _ (hg D (mem_power.1 hD) h)
   refine ⟨lam (power (Vs l)) fun D => sep (app g D) fun _ => D ≠ ∅, fun c hc => ?_⟩
-  refine ⟨isTrans_Vs hl.1, ord_mem_Vs hl h0, ord_mem_Vs hl (hl.2.2 _ h0), fun x y => opair_mem_Vs hl,
-    fun x y => prod_mem_Vs hl, fun x y => isTrans_mem_Vs hl, (isFn_lam _).isFunc fun D hD => ?_,
-    fun D hD h => ?_, hc⟩
+  refine ⟨isTrans_Vs hl.1, ord_mem_Vs hl h0, ord_mem_Vs hl (hl.2.2 _ h0),
+    fun x y => opair_mem_Vs hl, fun x y => prod_mem_Vs hl, fun x y => isTrans_mem_Vs hl,
+    (isFn_lam _).isFunc fun D hD => ?_, fun D hD h => ?_, hc⟩
   · rw [app_lam hD]; exact hfn D hD
   · rw [app_lam (mem_power.2 hD),
       show sep (app g D) (fun _ => D ≠ ∅) = app g D from ext fun z => by rw [mem_sep]; simp [h] ]

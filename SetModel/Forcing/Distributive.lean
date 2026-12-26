@@ -8,8 +8,8 @@ public import SetModel.Forcing.Evaluate
 # Distributivity of directed-closed forcing
 
 Fewer than `κ` dense open sets of a `κ`-directed-closed forcing notion have a dense intersection
-(`DirClosed.dense_inter`). So the forcing adds no function from a set of size less than `κ` to a set of the ground
-model (`Generic.exists_eq_chk`).
+(`DirClosed.dense_inter`). So the forcing adds no function from a set of size less than `κ` to a set
+of the ground model (`Generic.exists_eq_chk`).
 -/
 
 @[expose] public section
@@ -22,8 +22,9 @@ universe u
 
 variable {V : Type u} [L.Structure V] [IsZFC V]
 
-theorem DirClosed.dense_inter {κ P R I : V} (hκ : SmallCard κ) (hP : IsPoset P R) (hc : DirClosed κ P R)
-    (hI : SizeLt I κ) {D : V → V → Prop} (hD : DP fun c : Fin 2 → V => D (c 0) (c 1))
+theorem DirClosed.dense_inter {κ P R I : V} (hκ : SmallCard κ) (hP : IsPoset P R)
+    (hc : DirClosed κ P R) (hI : SizeLt I κ) {D : V → V → Prop}
+    (hD : DP fun c : Fin 2 → V => D (c 0) (c 1))
     (hdense : ∀ i, i ∈ I → ∀ p, p ∈ P → ∃ q, Le P R q p ∧ D i q)
     (hopen : ∀ i q r, i ∈ I → D i q → Le P R r q → D i r) {p : V} (hp : p ∈ P) :
     ∃ q, Le P R q p ∧ ∀ i, i ∈ I → D i q := by
@@ -42,7 +43,8 @@ theorem DirClosed.dense_inter {κ P R I : V} (hκ : SmallCard κ) (hP : IsPoset 
       exact ⟨r, hr, fun i' hi' h2 => hjinj i i' hi hi' h2.symm ▸ h1⟩
     · exact ⟨q, hP.refl hq, fun i hi h1 => (h ⟨i, hi, h1⟩).elim⟩
   obtain ⟨C, hC⟩ := exists_choice P
-  let A : V → V → V := fun ξ h => sep P fun q => Le P R q p ∧ (∀ η, η ∈ ξ → Le P R q (app h η)) ∧ E ξ q
+  let A : V → V → V :=
+    fun ξ h => sep P fun q => Le P R q p ∧ (∀ η, η ∈ ξ → Le P R q (app h η)) ∧ E ξ q
   have hA : ∀ ξ h q, q ∈ A ξ h ↔ q ∈ P ∧ Le P R q p ∧ (∀ η, η ∈ ξ → Le P R q (app h η)) ∧ E ξ q :=
     fun ξ h q => mem_sep
   have hAd : ∀ {n : ℕ} {f g : (Fin n → V) → V}, DT f → DT g → DT fun c => A (f c) (g c) :=
@@ -78,15 +80,18 @@ theorem DirClosed.dense_inter {κ P R I : V} (hκ : SmallCard κ) (hP : IsPoset 
       (hκ.union (hκ.singleton p) (SmallCard.repl (by prove_def) ⟨ξ, hξκ, .refl _⟩))
     exact ⟨r, h3 p ((hm p).2 (.inl rfl)), fun η hη => h3 _ ((hm _).2 (.inr ⟨η, hη, rfl⟩))⟩
   have key : ∀ ξ, ξ ∈ α → s ξ ∈ A ξ (lam ξ s) := fun ξ hξ => by
-    refine mem_induction (P := fun ξ => ξ ∈ α → s ξ ∈ A ξ (lam ξ s)) (by prove_def) (fun ξ ih hξ => ?_) ξ hξ
+    refine mem_induction (P := fun ξ => ξ ∈ α → s ξ ∈ A ξ (lam ξ s)) (by prove_def)
+      (fun ξ ih hξ => ?_) ξ hξ
     obtain ⟨r, hr, h1⟩ := hlow ξ (mem_succ.2 (.inl hξ)) fun η hη => ih η hη (hαO.trans hη hξ)
     obtain ⟨q, hq, h2⟩ := hE1 ξ r hr.1
     rw [hs1]
-    exact hC _ (fun q hq => ((hA _ _ q).1 hq).1) (nonempty_iff.2 ⟨q, (hA _ _ q).2 ⟨hq.1, hP.trans hq hr, fun η hη => by
+    exact hC _ (fun q hq => ((hA _ _ q).1 hq).1)
+        (nonempty_iff.2 ⟨q, (hA _ _ q).2 ⟨hq.1, hP.trans hq hr, fun η hη => by
       rw [app_lam hη]; exact hP.trans hq (h1 η hη), h2⟩⟩)
   obtain ⟨r, hr, h1⟩ := hlow α (by simp) key
-  exact ⟨r, hr, fun i hi => hopen i (s (app j i)) r hi (((hA _ _ _).1 (key _ (hj.app_mem hi))).2.2.2 i hi rfl)
-    (h1 _ (hj.app_mem hi))⟩
+  exact ⟨r, hr, fun i hi =>
+    hopen i (s (app j i)) r hi (((hA _ _ _).1 (key _ (hj.app_mem hi))).2.2.2 i hi rfl)
+      (h1 _ (hj.app_mem hi))⟩
 
 /-- A directed-closed forcing notion adds no short sequences of elements of the ground model. -/
 theorem Generic.exists_eq_chk {ℙ : ForcingNotion V} (G : Generic ℙ) {κ I Y : V} (hκ : SmallCard κ)
@@ -94,24 +99,30 @@ theorem Generic.exists_eq_chk {ℙ : ForcingNotion V} (G : Generic ℙ) {κ I Y 
     (hf : IsFunc f (G.val (chk I)) (G.val (chk Y))) : ∃ f₀, IsFunc f₀ I Y ∧ f = G.val (chk f₀) := by
   have hP := ℙ.isPoset
   obtain ⟨τ, rfl⟩ := G.val_surjective f
-  obtain ⟨φ, hφ, -⟩ := (by unfold opair; prove_same : DP2 (fun c : Fin 3 → G.Ext => opair (c 0) (c 1) ∈ c 2)
-    fun c : Fin 3 → G.Ext => opair (c 0) (c 1) ∈ c 2)
+  obtain ⟨φ, hφ, -⟩ :=
+    (by unfold opair; prove_same :
+      DP2 (fun c : Fin 3 → G.Ext => opair (c 0) (c 1) ∈ c 2) fun c : Fin 3 → G.Ext =>
+        opair (c 0) (c 1) ∈ c 2)
   let F : V → V → V → Prop := fun q i y => Forces ℙ.P ℙ.R φ q ![chk i, chk y, τ]
-  have hF : ∀ {n : ℕ} {f g h : (Fin n → V) → V}, DT f → DT g → DT h → DP fun c => F (f c) (g c) (h c) := by
+  have hF : ∀ {n : ℕ} {f g h : (Fin n → V) → V},
+      DT f → DT g → DT h → DP fun c => F (f c) (g c) (h c) := by
     intro n f g h hf hg hh
-    refine (DP.forces φ (v := ![fun c => chk (g c), fun c => chk (h c), fun _ => τ]) (.const _) (.const _) hf ?_).congr
-      fun c => iff_of_eq (congrArg (Forces ℙ.P ℙ.R φ (f c)) ?_)
+    refine (DP.forces φ (v := ![fun c => chk (g c), fun c => chk (h c), fun _ => τ]) (.const _)
+      (.const _) hf ?_).congr fun c => iff_of_eq (congrArg (Forces ℙ.P ℙ.R φ (f c)) ?_)
     · intro i; fin_cases i
       · exact (by prove_def : DT fun c => chk (g c))
       · exact (by prove_def : DT fun c => chk (h c))
       · exact .const _
     · ext i; fin_cases i <;> rfl
-  have hval : ∀ i y, opair (G.val (chk i)) (G.val (chk y)) ∈ G.val τ ↔ ∃ q, q ∈ G ∧ F q i y := fun i y => by
+  have hval : ∀ i y, opair (G.val (chk i)) (G.val (chk y)) ∈ G.val τ ↔ ∃ q, q ∈ G ∧ F q i y :=
+      fun i y => by
     have h1 := G.realize_iff φ ![chk i, chk y, τ]
-    rw [show (fun j => G.val (![chk i, chk y, τ] j)) = ![G.val (chk i), G.val (chk y), G.val τ] from by
+    rw [show (fun j => G.val (![chk i, chk y, τ] j)) = ![G.val (chk i), G.val (chk y), G.val τ]
+        from by
       ext j; fin_cases j <;> rfl, ← hφ] at h1
     exact h1
-  let D : V → V → Prop := fun i q => q ∈ ℙ.P ∧ ((∃ y, F q i y) ∨ ∀ r, Le ℙ.P ℙ.R r q → ∀ y, ¬ F r i y)
+  let D : V → V → Prop :=
+    fun i q => q ∈ ℙ.P ∧ ((∃ y, F q i y) ∨ ∀ r, Le ℙ.P ℙ.R r q → ∀ y, ¬ F r i y)
   have hDd : DP fun c : Fin 2 → V => D (c 0) (c 1) := by prove_def
   have hD' : ∀ {n : ℕ} {f g : (Fin n → V) → V}, DT f → DT g → DP fun c => D (f c) (g c) :=
     fun hf hg => DP.comp₂ hDd hf hg
@@ -120,7 +131,8 @@ theorem Generic.exists_eq_chk {ℙ : ForcingNotion V} (G : Generic ℙ) {κ I Y 
       by_cases h : ∃ r, Le ℙ.P ℙ.R r p ∧ ∃ y, F r i y
       · obtain ⟨r, hr, h⟩ := h; exact ⟨r, hr, hr.1, .inl h⟩
       · push Not at h; exact ⟨p, hP.refl hp, hp, .inr h⟩)
-      (fun i q r _ ⟨_, h⟩ hr => ⟨hr.1, h.imp (fun ⟨y, h⟩ => ⟨y, Forces.mono hP h hr⟩) fun h r' hr' =>
+      (fun i q r _ ⟨_, h⟩ hr =>
+        ⟨hr.1, h.imp (fun ⟨y, h⟩ => ⟨y, Forces.mono hP h hr⟩) fun h r' hr' =>
         h r' (hP.trans hr' hr)⟩) hp
   -- the values are decided by `q`
   have h2 : ∀ i, i ∈ I → ∃ y, F q i y := fun i hi => by
@@ -130,10 +142,12 @@ theorem Generic.exists_eq_chk {ℙ : ForcingNotion V} (G : Generic ℙ) {κ I Y 
     obtain ⟨r, hr, h3⟩ := (hval i y).1 hy
     obtain ⟨r', -, h4, h5⟩ := G.dir hq hr
     exact h r' h4 y (Forces.mono hP h3 h5)
-  have h3 : ∀ i y, F q i y → opair (G.val (chk i)) (G.val (chk y)) ∈ G.val τ := fun i y h => (hval i y).2 ⟨q, hq, h⟩
+  have h3 : ∀ i y, F q i y → opair (G.val (chk i)) (G.val (chk y)) ∈ G.val τ :=
+    fun i y h => (hval i y).2 ⟨q, hq, h⟩
   let f₀ : V := sep (prod I Y) fun p => ∃ i, ∃ y, p = opair i y ∧ F q i y
   have hf₀ : ∀ i y, opair i y ∈ f₀ ↔ (i ∈ I ∧ y ∈ Y) ∧ F q i y := fun i y => by
-    rw [show f₀ = sep (prod I Y) fun p => ∃ i, ∃ y, p = opair i y ∧ F q i y from rfl, mem_sep, opair_mem_prod]
+    rw [show f₀ = sep (prod I Y) fun p => ∃ i, ∃ y, p = opair i y ∧ F q i y from rfl, mem_sep,
+      opair_mem_prod]
     refine and_congr_right fun _ => ⟨?_, fun h => ⟨i, y, rfl, h⟩⟩
     rintro ⟨i', y', h, h'⟩
     obtain ⟨rfl, rfl⟩ := opair_inj.1 h

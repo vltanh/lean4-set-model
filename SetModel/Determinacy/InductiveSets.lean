@@ -6,9 +6,11 @@ public import SetModel.UniversallyBaire.Trees
 /-!
 # Inductively defined sets and recursion on the natural numbers
 
-* `exists_inductive_set`: a monotone operator on the subsets of a set has a fixed point `W` with a rank function into the ordinals, for which each element of `W` is obtained
-  from elements of `W` of smaller rank.
-* `natRec a H n`: the value at `n ∈ ω` of the function with the value `a` at `∅` and the value `H n x` at `n + 1`, where `x` is the value at `n`.
+* `exists_inductive_set`: a monotone operator on the subsets of a set has a fixed point `W` with a
+  rank function into the ordinals, for which each element of `W` is obtained from elements of `W` of
+  smaller rank.
+* `natRec a H n`: the value at `n ∈ ω` of the function with the value `a` at `∅` and the value
+  `H n x` at `n + 1`, where `x` is the value at `n`.
 -/
 
 @[expose] public section
@@ -19,11 +21,15 @@ universe u
 
 variable {V : Type u} [L.Structure V] [IsZF V]
 
-/-- **Inductively defined sets.** Let `Φ p X` be monotone in `X`. There are a subset `W` of `S` and a function `r` on `W` to the ordinals such that every `p ∈ W`
-satisfies `Φ p X` for the set `X` of the elements of `W` of smaller rank, and every `p ∈ S` with `Φ p W` belongs to `W`. -/
-theorem exists_inductive_set (S : V) {Φ : V → V → Prop} (hΦ : DP fun c : Fin 2 → V => Φ (c 0) (c 1)) (hm : ∀ p X Y, X ⊆ Y → Φ p X → Φ p Y) :
-    ∃ W r, W ⊆ S ∧ (∀ p, p ∈ W → IsOrd (app r p) ∧ Φ p (sep W fun q => app r q ∈ app r p)) ∧ ∀ p, p ∈ S → Φ p W → p ∈ W := by
-  have hΦ' : ∀ {n : ℕ} {f g : (Fin n → V) → V}, DT f → DT g → DP fun c => Φ (f c) (g c) := fun hf hg => DP.comp₂ hΦ hf hg
+/-- **Inductively defined sets.** Let `Φ p X` be monotone in `X`. There are a subset `W` of `S` and
+a function `r` on `W` to the ordinals such that every `p ∈ W` satisfies `Φ p X` for the set `X` of
+the elements of `W` of smaller rank, and every `p ∈ S` with `Φ p W` belongs to `W`. -/
+theorem exists_inductive_set (S : V) {Φ : V → V → Prop} (hΦ : DP fun c : Fin 2 → V => Φ (c 0) (c 1))
+    (hm : ∀ p X Y, X ⊆ Y → Φ p X → Φ p Y) :
+    ∃ W r, W ⊆ S ∧ (∀ p, p ∈ W → IsOrd (app r p) ∧ Φ p (sep W fun q => app r q ∈ app r p)) ∧
+    ∀ p, p ∈ S → Φ p W → p ∈ W := by
+  have hΦ' : ∀ {n : ℕ} {f g : (Fin n → V) → V}, DT f → DT g → DP fun c => Φ (f c) (g c) :=
+    fun hf hg => DP.comp₂ hΦ hf hg
   let F : V → V := recV fun α g => sep S fun p => Φ p (bigU α (app g))
   have hF : ∀ {n : ℕ} {f : (Fin n → V) → V}, DT f → DT fun c => F (f c) := fun hf => by prove_def
   have hFm : ∀ α p, p ∈ F α ↔ p ∈ S ∧ Φ p (bigU α F) := fun α p => by
@@ -33,7 +39,8 @@ theorem exists_inductive_set (S : V) {Φ : V → V → Prop} (hΦ : DP fun c : F
   have hr : ∀ {n : ℕ} {f : (Fin n → V) → V}, DT f → DT fun c => r (f c) := fun hf => by prove_def
   let W : V := sep S fun p => ∃ α, IsOrd α ∧ p ∈ F α
   have hW : ∀ p, p ∈ W ↔ p ∈ S ∧ ∃ α, IsOrd α ∧ p ∈ F α := fun p => mem_sep
-  have hF1 : ∀ α, IsOrd α → ∀ p, p ∈ F α → p ∈ W := fun α hα p hp => (hW p).2 ⟨((hFm α p).1 hp).1, α, hα, hp⟩
+  have hF1 : ∀ α, IsOrd α → ∀ p, p ∈ F α → p ∈ W :=
+    fun α hα p hp => (hW p).2 ⟨((hFm α p).1 hp).1, α, hα, hp⟩
   have hrs : ∀ p, p ∈ W → IsOrd (r p) ∧ p ∈ F (r p) := fun p hp => by
     obtain ⟨-, α, hα, h⟩ := (hW p).1 hp
     exact ⟨(lst_spec (P := fun α => p ∈ F α) hα h).1, (lst_spec (P := fun α => p ∈ F α) hα h).2.1⟩
@@ -45,7 +52,8 @@ theorem exists_inductive_set (S : V) {Φ : V → V → Prop} (hΦ : DP fun c : F
     have hqW := hF1 β hβ' q hq
     refine (mem_sep).2 ⟨hqW, ?_⟩
     rw [app_lam hqW]
-    exact (hrs q hqW).1.mem_of_subset_of_mem (hrs p hp).1 (lst_subset (P := fun α => q ∈ F α) hβ' hq) hβ
+    exact (hrs q hqW).1.mem_of_subset_of_mem (hrs p hp).1
+      (lst_subset (P := fun α => q ∈ F α) hβ' hq) hβ
   · have hO : IsOrd (bigU W fun q => succ (r q)) := isOrd_sUnion fun β hβ => by
       obtain ⟨q, hq, rfl⟩ := (mem_repl).1 hβ
       exact (hrs q hq).1.succ
@@ -58,8 +66,10 @@ noncomputable def natRec (a : V) (H : V → V → V) (n : V) : V :=
   recV (fun n g => if n = ∅ then a else H (sUnion n) (app g (sUnion n))) n
 
 open Classical in
-@[defn] protected theorem DT.natRec {n : ℕ} {a f : (Fin n → V) → V} {H : (Fin n → V) → V → V → V} (ha : DT a)
-    (hH : DT fun c : Fin (n + 2) → V => H (Fin.init (Fin.init c)) (Fin.init c (Fin.last n)) (c (Fin.last (n + 1)))) (hf : DT f) :
+@[defn] protected theorem DT.natRec {n : ℕ} {a f : (Fin n → V) → V}
+    {H : (Fin n → V) → V → V → V} (ha : DT a)
+    (hH : DT fun c : Fin (n + 2) → V =>
+    H (Fin.init (Fin.init c)) (Fin.init c (Fin.last n)) (c (Fin.last (n + 1)))) (hf : DT f) :
     DT fun c => natRec (a c) (H c) (f c) := by
   have hH' := @DT.closed₂ _ _ _ H hH
   unfold SetModel.natRec; prove_def
@@ -79,7 +89,8 @@ open Classical in
 theorem natRec_succ {n : V} (hn : n ∈ (omega : V)) : natRec a H (succ n) = H n (natRec a H n) := by
   have hH' : ∀ {n : ℕ} {f g : (Fin n → V) → V}, DT f → DT g → DT fun c => H (f c) (g c) :=
     fun hf hg => hH.subst (t := ![_, _]) fun i => by fin_cases i <;> assumption
-  rw [natRec, recV_eq, ite_eq_right (succ_ne_empty n), sUnion_succ (isOrd_of_mem_omega hn).1, app_lam (by simp)]
+  rw [natRec, recV_eq, ite_eq_right (succ_ne_empty n), sUnion_succ (isOrd_of_mem_omega hn).1,
+    app_lam (by simp)]
   rfl
 
 end

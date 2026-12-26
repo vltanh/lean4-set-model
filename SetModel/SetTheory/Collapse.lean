@@ -5,13 +5,15 @@ public import SetModel.SetTheory.EndEmbedding
 /-!
 # Collapses, and recursion along the transitive closure
 
-* `col m x` is the image of `x` under the Mostowski collapse of the set `m`: the set of the `col m y` for
-  `y ∈ x ∩ m`. When `m` is extensional, `col m` is an isomorphism of `m` with a transitive set.
+* `col m x` is the image of `x` under the Mostowski collapse of the set `m`: the set of the
+  `col m y` for `y ∈ x ∩ m`. When `m` is extensional, `col m` is an isomorphism of `m` with a
+  transitive set.
 * `tc x` is the set of the members of the members … of `x`, and `recT H` the operation defined by
   `recT H x = H x (lam (tc x) (recT H))`.
 
-Both commute with end embeddings. An end embedding `i` of `V` in `U` and an extensional class `M` of `V`
-whose image is a set `m` of `U` give an end embedding `col m ∘ i` of `M` in `U` (`EndEmb.colEmb`).
+Both commute with end embeddings. An end embedding `i` of `V` in `U` and an extensional class `M` of
+`V` whose image is a set `m` of `U` give an end embedding `col m ∘ i` of `M` in `U`
+(`EndEmb.colEmb`).
 -/
 
 @[expose] public section
@@ -44,7 +46,8 @@ theorem col_eq (m x : V) : col m x = repl (x ∩ m) (col m) := by
 theorem mem_col {m x z : V} : z ∈ col m x ↔ ∃ y, y ∈ x ∧ y ∈ m ∧ z = col m y := by
   rw [col_eq, mem_repl]; simp only [mem_inter, and_assoc]
 
-theorem col_mem_col {m x y : V} (h : y ∈ x) (hy : y ∈ m) : col m y ∈ col m x := mem_col.2 ⟨y, h, hy, rfl⟩
+theorem col_mem_col {m x y : V} (h : y ∈ x) (hy : y ∈ m) : col m y ∈ col m x :=
+  mem_col.2 ⟨y, h, hy, rfl⟩
 
 /-- Distinct elements of `m` differ on `m`. -/
 def IsExt (m : V) : Prop := ∀ x y, x ∈ m → y ∈ m → (∀ z, z ∈ m → (z ∈ x ↔ z ∈ y)) → x = y
@@ -53,8 +56,8 @@ omit [IsZF V] in
 @[defn] protected theorem DP.isExt {f : (Fin n → V) → V} (hf : DT f) : DP fun c => IsExt (f c) := by
   unfold IsExt; prove_def
 
-theorem IsExt.col_inj {m : V} (hm : IsExt m) {x y : V} (hx : x ∈ m) (hy : y ∈ m) (h : col m x = col m y) :
-    x = y := by
+theorem IsExt.col_inj {m : V} (hm : IsExt m) {x y : V} (hx : x ∈ m) (hy : y ∈ m)
+    (h : col m x = col m y) : x = y := by
   refine mem_induction (P := fun x => ∀ y, x ∈ m → y ∈ m → col m x = col m y → x = y) (by prove_def)
     (fun x ih y hx hy h => hm x y hx hy fun z hz => ⟨fun hzx => ?_, fun hzy => ?_⟩) x y hx hy h
   · obtain ⟨z', h1, h2, h3⟩ := mem_col.1 (h ▸ col_mem_col hzx hz)
@@ -62,14 +65,17 @@ theorem IsExt.col_inj {m : V} (hm : IsExt m) {x y : V} (hx : x ∈ m) (hy : y �
   · obtain ⟨z', h1, h2, h3⟩ := mem_col.1 (h ▸ col_mem_col hzy hz)
     exact ih z' h1 z h2 hz h3.symm ▸ h1
 
-theorem IsExt.col_mem_iff {m : V} (hm : IsExt m) {x y : V} (hx : x ∈ m) : col m x ∈ col m y ↔ x ∈ y :=
+theorem IsExt.col_mem_iff {m : V} (hm : IsExt m) {x y : V} (hx : x ∈ m) :
+    col m x ∈ col m y ↔ x ∈ y :=
   ⟨fun h => by
     obtain ⟨z, h1, h2, h3⟩ := mem_col.1 h
     exact hm.col_inj hx h2 h3 ▸ h1, fun h => col_mem_col h hx⟩
 
 /-- The collapse is the identity on the transitive part. -/
-theorem col_eq_self {m x : V} (hx : IsTrans x) (hxm : x ⊆ m) {y : V} (hy : y ⊆ x) : col m y = y := by
-  refine mem_induction (P := fun y => y ⊆ x → col m y = y) (by prove_def) (fun y ih hy => ext fun z => ?_) y hy
+theorem col_eq_self {m x : V} (hx : IsTrans x) (hxm : x ⊆ m) {y : V} (hy : y ⊆ x) :
+    col m y = y := by
+  refine mem_induction (P := fun y => y ⊆ x → col m y = y) (by prove_def)
+    (fun y ih hy => ext fun z => ?_) y hy
   rw [mem_col]
   constructor
   · rintro ⟨w, h1, h2, rfl⟩; rwa [ih w h1 (hx w (hy w h1))]
@@ -84,8 +90,8 @@ theorem rk_col_subset (m x : V) : rk (col m x) ⊆ rk x := by
 
 /-- The collapse depends only on the part of the set below its argument. -/
 theorem col_congr {m m' T x : V} (hT : ∀ y, y ∈ T → y ∈ m → ∀ z, z ∈ y → z ∈ m → z ∈ T)
-    (h : ∀ z, z ∈ T → (z ∈ m ↔ z ∈ m')) (hT' : ∀ y, y ∈ T → y ∈ m → ∀ z, z ∈ y → z ∈ m' → z ∈ T) (hx : x ∈ T)
-    (hxm : x ∈ m) : col m x = col m' x := by
+    (h : ∀ z, z ∈ T → (z ∈ m ↔ z ∈ m')) (hT' : ∀ y, y ∈ T → y ∈ m → ∀ z, z ∈ y → z ∈ m' → z ∈ T)
+    (hx : x ∈ T) (hxm : x ∈ m) : col m x = col m' x := by
   refine mem_induction (P := fun x => x ∈ T → x ∈ m → col m x = col m' x) (by prove_def)
     (fun x ih hx hxm => ext fun z => ?_) x hx hxm
   rw [mem_col, mem_col]
@@ -124,7 +130,8 @@ theorem tc_subset {x t : V} (ht : IsTrans t) (h : x ⊆ t) : tc x ⊆ t := by
   · exact h z hz
   · exact ih y hy (ht y (h y hy)) z hz
 
-theorem tc_mono {x y : V} (h : y ∈ tc x) : tc y ⊆ tc x := tc_subset (isTrans_tc x) (isTrans_tc x y h)
+theorem tc_mono {x y : V} (h : y ∈ tc x) : tc y ⊆ tc x :=
+  tc_subset (isTrans_tc x) (isTrans_tc x y h)
 
 /-- Induction on the transitive closure. -/
 theorem tc_induction {P : V → Prop} (h : ∀ x, (∀ y, y ∈ tc x → P y) → P x) (x : V)
@@ -140,7 +147,8 @@ theorem tc_induction {P : V → Prop} (h : ∀ x, (∀ y, y ∈ tc x → P y) �
 
 /-- The set of the pairs of an element of `tc x` and its value. -/
 noncomputable def recU (H : V → V → V) (x : V) : V :=
-  bigU x (recV fun x g => bigU x (app g) ∪ upair (opair x (H x (bigU x (app g)))) (opair x (H x (bigU x (app g)))))
+  bigU x (recV fun x g =>
+    bigU x (app g) ∪ upair (opair x (H x (bigU x (app g)))) (opair x (H x (bigU x (app g)))))
 
 /-- The operation defined by recursion along the transitive closure from `H`. -/
 noncomputable def recT (H : V → V → V) (x : V) : V := H x (recU H x)
@@ -159,25 +167,29 @@ noncomputable def recT (H : V → V → V) (x : V) : V := H x (recU H x)
   have hH' := @DT.closed₂ _ _ _ H hH
   unfold SetModel.recT; prove_def
 
-theorem recU_eq {H : V → V → V} (x : V) (hH : DT fun c : Fin 2 → V => H (c 0) (c 1) := by prove_def) :
+theorem recU_eq {H : V → V → V} (x : V)
+    (hH : DT fun c : Fin 2 → V => H (c 0) (c 1) := by prove_def) :
     recU H x = lam (tc x) (recT H) := by
   have hH' : ∀ {n : ℕ} {f g : (Fin n → V) → V}, DT f → DT g → DT fun c => H (f c) (g c) :=
     fun hf hg => hH.subst (t := ![_, _]) fun i => by fin_cases i <;> assumption
   let K : V → V → V := fun x g =>
     bigU x (app g) ∪ upair (opair x (H x (bigU x (app g)))) (opair x (H x (bigU x (app g))))
   have hK : DT fun c : Fin 2 → V => K (c 0) (c 1) := by prove_def
-  have hK' : ∀ {n : ℕ} {f : (Fin n → V) → V}, DT f → DT fun c => recV K (f c) := fun hf => by prove_def
-  have h1 : ∀ x, recV K x = recU H x ∪ upair (opair x (recT H x)) (opair x (recT H x)) := fun x => by
+  have hK' : ∀ {n : ℕ} {f : (Fin n → V) → V}, DT f → DT fun c => recV K (f c) :=
+    fun hf => by prove_def
+  have h1 : ∀ x, recV K x = recU H x ∪ upair (opair x (recT H x)) (opair x (recT H x)) :=
+      fun x => by
     have h2 : bigU x (app (lam x (recV K))) = recU H x := bigU_congr fun y hy => app_lam hy
     rw [recV_eq x hK]
     dsimp only [K]
     rw [h2]; rfl
-  have h3 : ∀ x z, z ∈ recU H x ↔ ∃ y, y ∈ x ∧ (z ∈ recU H y ∨ z = opair y (recT H y)) := fun x z => by
+  have h3 : ∀ x z, z ∈ recU H x ↔ ∃ y, y ∈ x ∧ (z ∈ recU H y ∨ z = opair y (recT H y)) :=
+      fun x z => by
     rw [recU, mem_bigU]
     exact exists_congr fun y => and_congr_right fun _ => by
       rw [show recV (fun x g => bigU x (app g) ∪
-        upair (opair x (H x (bigU x (app g)))) (opair x (H x (bigU x (app g))))) y = recV K y from rfl, h1,
-        mem_union, mem_upair, or_self]
+        upair (opair x (H x (bigU x (app g)))) (opair x (H x (bigU x (app g))))) y =
+        recV K y from rfl, h1, mem_union, mem_upair, or_self]
   refine mem_induction (P := fun x => recU H x = lam (tc x) (recT H)) (by prove_def)
     (fun x ih => ext fun z => ?_) x
   rw [h3, mem_lam]
@@ -193,14 +205,16 @@ theorem recU_eq {H : V → V → V} (x : V) (hH : DT fun c : Fin 2 → V => H (c
     · exact ⟨y, hy, .inl (by rw [ih y hy, mem_lam]; exact ⟨w, hw, rfl⟩)⟩
 
 /-- The equation of a recursion along the transitive closure. -/
-theorem recT_eq {H : V → V → V} (x : V) (hH : DT fun c : Fin 2 → V => H (c 0) (c 1) := by prove_def) :
+theorem recT_eq {H : V → V → V} (x : V)
+    (hH : DT fun c : Fin 2 → V => H (c 0) (c 1) := by prove_def) :
     recT H x = H x (lam (tc x) (recT H)) := by rw [← recU_eq x hH]; rfl
 
 end Defs
 
 namespace EndEmb
 
-variable {W : Type u} {U : Type v} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U] (e : EndEmb W U)
+variable {W : Type u} {U : Type v} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U]
+  (e : EndEmb W U)
 
 @[simp] theorem map_col (m x : W) : e (col m x) = col (e m) (e x) :=
   e.map_recV (fun x g _ => by
@@ -226,20 +240,21 @@ theorem map_recT {H : W → W → W} {H' : U → U → U} (h : ∀ x g, e (H x g
 variable {V : Type u} [L.Structure V] [IsZF V]
 
 omit [IsZF V] in
-theorem _root_.SetModel.coe_mem_coe {M : L.Substructure V} {x y : M} : (x : V) ∈ (y : V) ↔ x ∈ y := by
+theorem _root_.SetModel.coe_mem_coe {M : L.Substructure V} {x y : M} :
+    (x : V) ∈ (y : V) ↔ x ∈ y := by
   have h := M.subtype.map_rel Rel.mem ![x, y]
   rw [show (M.subtype : M → V) ∘ ![x, y] = ![(x : V), (y : V)] from by
     ext i; fin_cases i <;> rfl] at h
   exact h
 
-/-- The collapse of a class of `V`, given with an end embedding of `V`, when the image of the class is an
-extensional set. -/
+/-- The collapse of a class of `V`, given with an end embedding of `V`, when the image of the class
+is an extensional set. -/
 noncomputable def colEmb (i : EndEmb V U) (M : L.Substructure V) (m : U) (hm : ∀ x, i x ∈ m ↔ x ∈ M)
     (hr : ∀ u, u ∈ m → ∃ x, u = i x) (hext : IsExt m) : EndEmb M U where
   toFun x := col m (i x)
   mem_iff' x y := by
-    rw [hext.col_mem_iff ((hm x).2 x.2), i.mem_iff, coe_mem_coe]
-  inj x y h := Subtype.ext (i.inj (hext.col_inj ((hm x).2 x.2) ((hm y).2 y.2) h))
+    rw [hext.col_mem_iff ((hm x).2 x.property), i.mem_iff, coe_mem_coe]
+  inj x y h := Subtype.ext (i.inj (hext.col_inj ((hm x).2 x.property) ((hm y).2 y.property) h))
   exists_eq' x u hu := by
     obtain ⟨y, -, h2, rfl⟩ := mem_col.1 hu
     obtain ⟨y, rfl⟩ := hr y h2

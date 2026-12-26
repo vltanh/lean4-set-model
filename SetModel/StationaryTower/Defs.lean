@@ -7,13 +7,13 @@ public import SetModel.Forcing.ExtensionZFC
 # The stationary towers
 
 For a limit ordinal `δ`, the conditions of the full tower `towerP δ` are the stationary sets in
-`V_δ`, and those of the countable tower `towerQ δ` the ones whose elements are countable. The order is
-`c ≤ a` when `⋃ a ⊆ ⋃ c` and `x ∩ ⋃ a ∈ a` for all `x ∈ c`.
+`V_δ`, and those of the countable tower `towerQ δ` the ones whose elements are countable. The order
+is `c ≤ a` when `⋃ a ⊆ ⋃ c` and `x ∩ ⋃ a ∈ a` for all `x ∈ c`.
 
 A generic filter on a tower is a tower ultrafilter (`Generic.uf`), and its ultrapower is the generic
-ultrapower of `V`. `IsCollapse J π` says that `π` is the Mostowski collapse of the generic ultrapower
-onto a transitive class `M` of `V[J]`, amenable to `V[J]`: its restriction to the functions in any set
-of `V` belongs to `V[J]`.
+ultrapower of `V`. `IsCollapse J π` says that `π` is the Mostowski collapse of the generic
+ultrapower onto a transitive class `M` of `V[J]`, amenable to `V[J]`: its restriction to the
+functions in any set of `V` belongs to `V[J]`.
 -/
 
 @[expose] public section
@@ -51,8 +51,8 @@ theorem mem_condP {δ a : V} : a ∈ condP δ ↔ a ∈ Vs δ ∧ IsStat a := by
 theorem mem_condQ {δ a : V} :
     a ∈ condQ δ ↔ a ∈ Vs δ ∧ IsStat a ∧ ∀ x, x ∈ a → x ≼ᶜ omega := by rw [condQ, mem_sep]
 
-/-- `A` is predense: every condition is compatible with an element of `A`. Maximal antichains and dense
-sets are predense. -/
+/-- `A` is predense: every condition is compatible with an element of `A`. Maximal antichains and
+dense sets are predense. -/
 def Predense (P A : V) : Prop := A ⊆ P ∧ ∀ a, a ∈ P → ∃ b, b ∈ A ∧ ∃ d, d ∈ P ∧ Pr d a ∧ Pr d b
 
 @[defn] protected theorem DP.predense {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) :
@@ -191,8 +191,8 @@ its restriction to the functions in any set of `V` is in `V[J]`. -/
 structure IsCollapse (J : Generic ℙ) (h : IsTower δ ℙ) (π : (J.uf h).Ult → J.Ext) : Prop where
   mem_iff : ∀ x y, π x ∈ π y ↔ x ∈ y
   trans : ∀ x z, z ∈ π x → ∃ y, z = π y
-  amenable : ∀ S : V, ∃ g : J.Ext, ∀ f : (J.uf h).Fnc, f.1 ∈ S →
-    ∀ y, opair (J.val (chk f.1)) y ∈ g ↔ y = π ((J.uf h).cls f)
+  amenable : ∀ S : V, ∃ g : J.Ext, ∀ f : (J.uf h).Fnc, f.val ∈ S →
+    ∀ y, opair (J.val (chk f.val)) y ∈ g ↔ y = π ((J.uf h).cls f)
 
 end Generic
 

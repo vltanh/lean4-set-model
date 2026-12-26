@@ -31,8 +31,9 @@ def IsFn (g x : V) : Prop := IsFunc g x (ran g)
 
 @[defn] protected theorem DP.isFn {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) :
     DP fun c => IsFn (f c) (g c) :=
-  DP.comp₂ (P := IsFn) ((by prove_def : DP fun c : Fin 2 → V => IsFunc (c 0) (c 1) (ran (c 0))).congr
-    fun _ => Iff.rfl) hf hg
+  DP.comp₂ (P := IsFn)
+    ((by prove_def : DP fun c : Fin 2 → V => IsFunc (c 0) (c 1) (ran (c 0))).congr fun _ => Iff.rfl)
+    hf hg
 
 theorem IsFunc.isFn {f x y : V} (h : IsFunc f x y) : IsFn f x := by
   refine ⟨fun p hp => ?_, h.2⟩
@@ -78,7 +79,8 @@ theorem mem_repl {x : V} {F : V → V} {z : V}
     z ∈ repl x F ↔ ∃ y, y ∈ x ∧ z = F y := by
   have h : ∃ b : V, ∀ z, z ∈ b ↔ ∃ y, y ∈ x ∧ z = F y := by
     obtain ⟨b, hb⟩ := IsZF.replacement (fun y z => z = F y)
-      (DP.eq (.var 1) (DT.subst hF (t := fun _ c => c 0) fun _ => .var 0)) x fun y _ z z' h h' => h.trans h'.symm
+      (DP.eq (.var 1) (DT.subst hF (t := fun _ c => c 0) fun _ => .var 0)) x fun y _ z z' h h' =>
+        h.trans h'.symm
     exact ⟨b, hb⟩
   rw [repl, dite_eq_left h]; exact h.choose_spec z
 
@@ -234,7 +236,8 @@ theorem recRel_iff {H : V → V → V} {x v : V}
     DT fun c => recV (H c) (f c) := by
   have hH' := @DT.closed₂ _ _ _ H hH
   refine DT.of_graph ?_
-  have hd : DP fun c : Fin (n + 1) → V => RecRel (H (Fin.init c)) (f (Fin.init c)) (c (Fin.last n)) :=
+  have hd : DP fun c : Fin (n + 1) → V =>
+      RecRel (H (Fin.init c)) (f (Fin.init c)) (c (Fin.last n)) :=
     DP.recRel (H := fun c => H (Fin.init c)) (by prove_def) (by prove_def) (by prove_def)
   exact hd.congr fun c => (recRel_iff (hH' (t := fun i _ => Fin.init c i) (fun _ => .const _)
     (.var 0) (.var 1))).symm

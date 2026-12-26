@@ -5,8 +5,8 @@ public import SetModel.SetTheory.SmallSets
 /-!
 # Closure of a set under operations
 
-`clo F A` is the least set that contains `A` and, with `x` and `y`, all elements of `F x y`. It is small
-when `A` and the sets `F x y` are small.
+`clo F A` is the least set that contains `A` and, with `x` and `y`, all elements of `F x y`. It is
+small when `A` and the sets `F x y` are small.
 -/
 
 @[expose] public section
@@ -33,8 +33,8 @@ noncomputable def clo (F : V → V → V) (A : V) : V := bigU omega (cloN F A)
 
 @[defn] protected theorem DT.cloN {F : (Fin n → V) → V → V → V} {a i : (Fin n → V) → V}
     (hF : DT fun c : Fin (n + 2) → V =>
-      F (Fin.init (Fin.init c)) (Fin.init c (Fin.last n)) (c (Fin.last (n + 1)))) (ha : DT a) (hi : DT i) :
-    DT fun c => cloN (F c) (a c) (i c) := by
+      F (Fin.init (Fin.init c)) (Fin.init c (Fin.last n)) (c (Fin.last (n + 1)))) (ha : DT a)
+      (hi : DT i) : DT fun c => cloN (F c) (a c) (i c) := by
   have hF' := @DT.closed₂ _ _ _ F hF
   unfold SetModel.cloN SetModel.cloStep; prove_def
 
@@ -85,7 +85,8 @@ theorem cloN_mono {i j : V} (h : i ⊆ j) : cloN F A i ⊆ cloN F A j := fun z h
 theorem subset_clo : A ⊆ clo F A := fun _ hz =>
   (mem_clo hF).2 ⟨∅, empty_mem_omega, (mem_cloN hF).2 (.inl hz)⟩
 
-theorem clo_closed {x y : V} (hx : x ∈ clo F A) (hy : y ∈ clo F A) : F x y ⊆ clo F A := fun z hz => by
+theorem clo_closed {x y : V} (hx : x ∈ clo F A) (hy : y ∈ clo F A) : F x y ⊆ clo F A :=
+  fun z hz => by
   obtain ⟨i, hi, hx⟩ := (mem_clo hF).1 hx
   obtain ⟨j, hj, hy⟩ := (mem_clo hF).1 hy
   obtain ⟨k, hk, h1, h2⟩ : ∃ k, k ∈ (omega : V) ∧ i ⊆ k ∧ j ⊆ k := by

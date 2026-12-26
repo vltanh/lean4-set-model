@@ -166,8 +166,8 @@ elab "prove_def" : tactic => do
 
 /-! ### The tactic `prove_same` -/
 
-/-- The goals of `prove_same`: `(isPredicate, body, body')` for `DP2 (fun c => body) fun c => body'` or
-`DT2 (fun c => body) fun c => body'`. -/
+/-- The goals of `prove_same`: `(isPredicate, body, body')` for `DP2 (fun c => body) fun c => body'`
+or `DT2 (fun c => body) fun c => body'`. -/
 def target2? (e : Expr) : MetaM (Option (Bool × Expr × Expr)) := do
   let e := (← instantiateMVars e).consumeMData
   let fn := e.getAppFn
@@ -213,7 +213,8 @@ def weaken? (lam : Expr) : MetaM (Option Expr) :=
 def step2 (g : MVarId) : MetaM (List MVarId) := g.withContext do
   let tgt := (← instantiateMVars (← g.getType)).consumeMData
   if tgt.isForall then return [(← g.intro1).2]
-  let some (isP, lam, lam') ← target2? tgt | throwError "prove_same: unexpected goal{indentExpr tgt}"
+  let some (isP, lam, lam')
+    ← target2? tgt | throwError "prove_same: unexpected goal{indentExpr tgt}"
   let .lam x dom body bi := lam | throwError "prove_same: unexpected goal{indentExpr tgt}"
   let .lam x' dom' body' bi' := lam' | throwError "prove_same: unexpected goal{indentExpr tgt}"
   let mk (b : Expr) : Expr := .lam x dom b bi
@@ -391,8 +392,8 @@ def step3 (g : MVarId) : MetaM (List MVarId) := g.withContext do
     if let some gs ← observing? (withTransparency .instances (g.apply d.toExpr)) then return gs
   comp
 
-/-- Proves that a predicate or an operation on the algebra of a hypothesis `hB : IsAlg B g c` is given by
-a Skolem function. -/
+/-- Proves that a predicate or an operation on the algebra of a hypothesis `hB : IsAlg B g c` is
+given by a Skolem function. -/
 elab "prove_sk" : tactic => do
   let mut goals := [← getMainGoal]
   let mut fuel := 20000

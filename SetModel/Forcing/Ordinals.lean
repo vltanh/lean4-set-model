@@ -6,8 +6,8 @@ public import SetModel.SetTheory.Satisfaction
 /-!
 # The ordinals of a generic extension
 
-A generic extension has the ordinals of the ground model (`Generic.exists_eq_chk_of_isOrd`), because the rank of the value of a name
-is at most the rank of the name (`rk_ev_subset`).
+A generic extension has the ordinals of the ground model (`Generic.exists_eq_chk_of_isOrd`), because
+the rank of the value of a name is at most the rank of the name (`rk_ev_subset`).
 -/
 
 @[expose] public section
@@ -19,7 +19,8 @@ universe u
 variable {V : Type u} [L.Structure V] [IsZF V]
 
 theorem rk_mem_of_mem_tc {x y : V} (h : y ∈ tc x) : rk y ∈ rk x := by
-  refine mem_induction (P := fun x => ∀ y, y ∈ tc x → rk y ∈ rk x) (by prove_def) (fun x ih y hy => ?_) x y h
+  refine mem_induction (P := fun x => ∀ y, y ∈ tc x → rk y ∈ rk x) (by prove_def)
+    (fun x ih y hy => ?_) x y h
   rcases mem_tc.1 hy with h | ⟨z, hz, h⟩
   · exact rk_mem h
   · exact (isOrd_rk x).trans (ih z hz y h) (rk_mem hz)
@@ -34,8 +35,9 @@ theorem rk_ev_subset (g t : V) : rk (ev g t) ⊆ rk t := by
   · obtain ⟨τ, rfl⟩ := h2
     refine rk_subset (isOrd_rk _) fun u hu => ?_
     obtain ⟨c, s, hs, h, rfl⟩ := mem_ev_nm.1 hu
-    have h3 : c ∈ tc (nm τ) := isTrans_tc _ _ (isTrans_tc _ _ (isTrans_tc _ _ mem_tc_opair _ h) (upair c c)
-      (by simp [opair])) _ (by simp)
+    have h3 : c ∈ tc (nm τ) :=
+      isTrans_tc _ _ (isTrans_tc _ _ (isTrans_tc _ _ mem_tc_opair _ h) (upair c c)
+        (by simp [opair])) _ (by simp)
     exact (isOrd_rk _).mem_of_subset_of_mem (isOrd_rk _) (ih c h3) (rk_mem_of_mem_tc h3)
   · rw [ev_of_ne (fun x h => h1 ⟨x, h⟩) fun x h => h2 ⟨x, h⟩]
     refine rk_subset (isOrd_rk _) fun u hu => (notMem_empty u hu).elim

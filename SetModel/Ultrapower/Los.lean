@@ -9,8 +9,9 @@ A set `a` of `V` is seen as a set of subsets of `⋃ a`. For `c` with `⋃ a ⊆
 `Pr c a` says that intersection with `⋃ a` maps `c` into `a`.
 
 A `TowerUF V` is a family `J` of sets of `V`, not necessarily in `V`, that is directed for `Pr` and
-decides every subset of its members, such as the generic filter of a stationary tower. The ultrapower `J.Ult` consists of the functions of `V` with
-domain in `J`, up to equality on a member of `J`. Łoś's theorem is `TowerUF.los`.
+decides every subset of its members, such as the generic filter of a stationary tower. The
+ultrapower `J.Ult` consists of the functions of `V` with domain in `J`, up to equality on a member
+of `J`. Łoś's theorem is `TowerUF.los`.
 -/
 
 @[expose] public section
@@ -71,18 +72,18 @@ def Fnc : Type u := {f : V // ∃ a, a ∈ J.J ∧ IsFn f a}
 variable {J}
 
 /-- The domain of a function of the ultrapower. -/
-noncomputable def Fnc.dm (f : J.Fnc) : V := dom f.1
+noncomputable def Fnc.dm (f : J.Fnc) : V := dom f.val
 
-theorem Fnc.isFn (f : J.Fnc) : IsFn f.1 f.dm := by
-  obtain ⟨a, -, h⟩ := f.2
+theorem Fnc.isFn (f : J.Fnc) : IsFn f.val f.dm := by
+  obtain ⟨a, -, h⟩ := f.property
   rw [Fnc.dm, h.dom_eq]; exact h
 
 theorem Fnc.dm_mem (f : J.Fnc) : f.dm ∈ J.J := by
-  obtain ⟨a, ha, h⟩ := f.2
+  obtain ⟨a, ha, h⟩ := f.property
   rw [Fnc.dm, h.dom_eq]; exact ha
 
 /-- The value of a function at a set, through its intersection with the union of the domain. -/
-noncomputable def Fnc.ev (f : J.Fnc) (x : V) : V := app f.1 (x ∩ sUnion f.dm)
+noncomputable def Fnc.ev (f : J.Fnc) (x : V) : V := app f.val (x ∩ sUnion f.dm)
 
 theorem Fnc.ev_def {n : ℕ} (f : J.Fnc) {g : (Fin n → V) → V} (hg : DT g) :
     DT fun c => f.ev (g c) := by unfold Fnc.ev; prove_def
@@ -90,7 +91,7 @@ theorem Fnc.ev_def {n : ℕ} (f : J.Fnc) {g : (Fin n → V) → V} (hg : DT g) :
 theorem Fnc.ev_inter (f : J.Fnc) {c x : V} (h : Pr c f.dm) : f.ev (x ∩ sUnion c) = f.ev x := by
   rw [Fnc.ev, inter_inter_of h.1]; rfl
 
-theorem Fnc.ev_eq (f : J.Fnc) {x : V} (h : x ∈ f.dm) : f.ev x = app f.1 x := by
+theorem Fnc.ev_eq (f : J.Fnc) {x : V} (h : x ∈ f.dm) : f.ev x = app f.val x := by
   rw [Fnc.ev, inter_eq_left_of (subset_sUnion h)]
 
 variable (J)
@@ -167,7 +168,8 @@ theorem aE_not_iff {n : ℕ} {P : (Fin n → V) → Prop} (hP : DP P) (f : Fin n
     J.AE (fun v => ¬ P v) f ↔ ¬ J.AE P f :=
   ⟨fun h h' => not_aE_false ((h.and h').mono fun _ h => h.1 h.2), (aE_or_not hP f).resolve_left⟩
 
-theorem aE_two {P : V → V → Prop} (f g : J.Fnc) : J.AE (fun v : Fin 2 → V => P (v 0) (v 1)) ![f, g] ↔
+theorem aE_two {P : V → V → Prop} (f g : J.Fnc) :
+    J.AE (fun v : Fin 2 → V => P (v 0) (v 1)) ![f, g] ↔
     ∃ c, c ∈ J.J ∧ Pr c f.dm ∧ Pr c g.dm ∧ ∀ x, x ∈ c → P (f.ev x) (g.ev x) := by
   constructor
   · rintro ⟨c, hc, h1, h2⟩; exact ⟨c, hc, h1 0, h1 1, h2⟩
@@ -206,7 +208,8 @@ theorem cls_eq {f g : J.Fnc} : J.cls f = J.cls g ↔
 
 /-- Membership in the ultrapower. -/
 def memUlt : J.Ult → J.Ult → Prop :=
-  Quotient.lift₂ (fun f g => ∃ c, c ∈ J.J ∧ Pr c f.dm ∧ Pr c g.dm ∧ ∀ x, x ∈ c → f.ev x ∈ g.ev x) <| by
+  Quotient.lift₂ (fun f g => ∃ c, c ∈ J.J ∧ Pr c f.dm ∧ Pr c g.dm ∧ ∀ x, x ∈ c → f.ev x ∈ g.ev x) <|
+    by
     have key : ∀ f g f' g' : J.Fnc, J.setoid.r f f' → J.setoid.r g g' →
         (∃ c, c ∈ J.J ∧ Pr c f.dm ∧ Pr c g.dm ∧ ∀ x, x ∈ c → f.ev x ∈ g.ev x) →
         ∃ c, c ∈ J.J ∧ Pr c f'.dm ∧ Pr c g'.dm ∧ ∀ x, x ∈ c → f'.ev x ∈ g'.ev x := by
@@ -233,7 +236,8 @@ theorem cls_mem {f g : J.Fnc} : J.cls f ∈ J.cls g ↔
     ∃ c, c ∈ J.J ∧ Pr c f.dm ∧ Pr c g.dm ∧ ∀ x, x ∈ c → f.ev x ∈ g.ev x := Iff.rfl
 
 /-- The function with domain `a` and constant value `x`. -/
-noncomputable def cst (x : V) : J.Fnc := J.fnOf J.exists_mem.choose J.exists_mem.choose_spec fun _ => x
+noncomputable def cst (x : V) : J.Fnc :=
+  J.fnOf J.exists_mem.choose J.exists_mem.choose_spec fun _ => x
 
 theorem cst_ev (x : V) {c z : V} (hc : Pr c (J.cst x).dm) (hz : z ∈ c) : (J.cst x).ev z = x :=
   J.fnOf_ev J.exists_mem.choose_spec _ (by rwa [cst, fnOf_dm] at hc) hz
@@ -291,7 +295,8 @@ theorem los {n : ℕ} (φ : L.BoundedFormula Empty n) (f : Fin n → J.Fnc) :
         (BoundedFormula.rel Rel.mem ts : L.BoundedFormula Empty _).Realize Empty.elim w ↔
           w i ∈ w j := by
       intro W _ w
-      change Structure.RelMap (L := L) (M := W) Rel.mem _ ↔ Structure.RelMap (L := L) (M := W) Rel.mem _
+      change Structure.RelMap (L := L) (M := W) Rel.mem _ ↔
+        Structure.RelMap (L := L) (M := W) Rel.mem _
       refine iff_of_eq (congrArg _ (funext fun k => ?_))
       fin_cases k
       · change (ts 0).realize _ = _; rw [hi]; rfl

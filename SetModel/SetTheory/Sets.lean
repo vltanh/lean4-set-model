@@ -80,7 +80,8 @@ theorem DT.of_mem {n : ℕ} {f : (Fin n → V) → V}
       ((DP.mem (DT.var _) (DT.init_var _)).iff h2)
   exact h4.congr fun c => ⟨fun e z => by rw [e], fun e => ext e⟩
 
-@[defn] protected theorem DT.sep {n : ℕ} {f : (Fin n → V) → V} {P : (Fin n → V) → V → Prop} (hf : DT f)
+@[defn] protected theorem DT.sep {n : ℕ} {f : (Fin n → V) → V}
+    {P : (Fin n → V) → V → Prop} (hf : DT f)
     (hP : DP fun c : Fin (n + 1) → V => P (Fin.init c) (c (Fin.last n))) :
     DT fun c => sep (f c) (P c) := by
   refine DT.of_mem ?_
@@ -274,11 +275,13 @@ noncomputable def ran (r : V) : V := sep (sUnion (sUnion r)) fun b => ∃ a, opa
   rw [ran, mem_sep, and_iff_right_iff_imp]
   rintro ⟨a, ha⟩; exact mem_sUnion_sUnion_right ha
 
-@[defn] protected theorem DT.dom {n : ℕ} {f : (Fin n → V) → V} (hf : DT f) : DT fun c => dom (f c) :=
+@[defn] protected theorem DT.dom {n : ℕ} {f : (Fin n → V) → V} (hf : DT f) :
+    DT fun c => dom (f c) :=
   DT.op₁ ((by prove_def : DP fun c : Fin 2 → V => ∃ b, opair (c 1) b ∈ c 0).congr
     fun _ => mem_dom) hf
 
-@[defn] protected theorem DT.ran {n : ℕ} {f : (Fin n → V) → V} (hf : DT f) : DT fun c => ran (f c) :=
+@[defn] protected theorem DT.ran {n : ℕ} {f : (Fin n → V) → V} (hf : DT f) :
+    DT fun c => ran (f c) :=
   DT.op₁ ((by prove_def : DP fun c : Fin 2 → V => ∃ a, opair a (c 1) ∈ c 0).congr
     fun _ => mem_ran) hf
 
@@ -296,8 +299,8 @@ noncomputable def app (f x : V) : V := sUnion (sep (ran f) fun y => opair x y �
 def IsFunc (f x y : V) : Prop :=
   f ⊆ prod x y ∧ ∀ a, a ∈ x → ∃ b, opair a b ∈ f ∧ ∀ b', opair a b' ∈ f → b' = b
 
-@[defn] protected theorem DP.isFunc {n : ℕ} {f g h : (Fin n → V) → V} (hf : DT f) (hg : DT g) (hh : DT h) :
-    DP fun c => IsFunc (f c) (g c) (h c) :=
+@[defn] protected theorem DP.isFunc {n : ℕ} {f g h : (Fin n → V) → V} (hf : DT f) (hg : DT g)
+    (hh : DT h) : DP fun c => IsFunc (f c) (g c) (h c) :=
   DP.comp₃ (P := IsFunc) ((by prove_def : DP fun c : Fin 3 → V => c 0 ⊆ prod (c 1) (c 2) ∧
     ∀ a, a ∈ c 1 → ∃ b, opair a b ∈ c 0 ∧ ∀ b', opair a b' ∈ c 0 → b' = b).congr
       fun _ => Iff.rfl) hf hg hh

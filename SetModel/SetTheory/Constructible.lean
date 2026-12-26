@@ -7,10 +7,12 @@ public import SetModel.SetTheory.UniformRecursion
 # The constructible universe over a set, and its hereditarily ordinal definable sets
 
 * `PDef M` is the set of the subsets of `M` that are definable with parameters in `(M, ∈)`.
-* `Lv X α` is the level `L_α(X)` of the constructible hierarchy that starts from the transitive closure of `{X}`, with the
-  equations `Lv_empty`, `Lv_succ` and `Lv_lim`, and `InL X` is the class `L(X)`.
-* `IsODL X` and `IsHODL X` are the classes of the ordinal definable sets and of the hereditarily ordinal definable sets,
-  both computed in `L(X)`: definability from ordinals is in the levels `V_α ∩ L(X)` of the cumulative hierarchy of `L(X)`.
+* `Lv X α` is the level `L_α(X)` of the constructible hierarchy that starts from the transitive
+  closure of `{X}`, with the equations `Lv_empty`, `Lv_succ` and `Lv_lim`, and `InL X` is the class
+  `L(X)`.
+* `IsODL X` and `IsHODL X` are the classes of the ordinal definable sets and of the hereditarily
+  ordinal definable sets, both computed in `L(X)`: definability from ordinals is in the levels
+  `V_α ∩ L(X)` of the cumulative hierarchy of `L(X)`.
 * `EndEmb.map_Lv`: the levels are absolute between transitive models.
 -/
 
@@ -29,8 +31,9 @@ variable {V : Type u} [L.Structure V] [IsZF V] {n : ℕ}
 /-! ### Definable subsets -/
 
 /-- The set of the subsets of `M` that are definable with parameters in `(M, ∈)`. -/
-noncomputable def PDef (M : V) : V := sep (power M) fun y => ∃ c, c ∈ Vs (omega : V) ∧ ∃ s, s ∈ FinSeq M ∧
-  ∀ x, x ∈ M → (x ∈ y ↔ snoc s x ∈ Sat M c)
+noncomputable def PDef (M : V) : V :=
+  sep (power M) fun y =>
+    ∃ c, c ∈ Vs (omega : V) ∧ ∃ s, s ∈ FinSeq M ∧ ∀ x, x ∈ M → (x ∈ y ↔ snoc s x ∈ Sat M c)
 
 @[defn] protected theorem DT.PDef {f : (Fin n → V) → V} (hf : DT f) : DT fun c => PDef (f c) := by
   unfold SetModel.PDef; prove_def
@@ -38,9 +41,11 @@ noncomputable def PDef (M : V) : V := sep (power M) fun y => ∃ c, c ∈ Vs (om
 theorem mem_PDef {M y : V} : y ∈ PDef M ↔ y ⊆ M ∧ ∃ c, c ∈ Vs (omega : V) ∧ ∃ s, s ∈ FinSeq M ∧
     ∀ x, x ∈ M → (x ∈ y ↔ snoc s x ∈ Sat M c) := by rw [PDef, mem_sep, mem_power]
 
-/-- A subset of `M` defined in `(M, ∈)` by a formula of the language of set theory is in `PDef M`. -/
-theorem mem_PDef_of_formula {M y : V} (hy : y ⊆ M) {n : ℕ} (φ : L.BoundedFormula Empty (n + 1)) {c : Fin n → V}
-    (hc : ∀ i, c i ∈ M) (h : ∀ x, x ∈ M → (x ∈ y ↔ RIn M φ (Fin.snoc c x))) : y ∈ PDef M := by
+/-- A subset of `M` defined in `(M, ∈)` by a formula of the language of set theory is in `PDef M`.
+-/
+theorem mem_PDef_of_formula {M y : V} (hy : y ⊆ M) {n : ℕ} (φ : L.BoundedFormula Empty (n + 1))
+    {c : Fin n → V} (hc : ∀ i, c i ∈ M) (h : ∀ x, x ∈ M → (x ∈ y ↔ RIn M φ (Fin.snoc c x))) :
+    y ∈ PDef M := by
   refine mem_PDef.2 ⟨hy, code φ, code_mem_Vs φ, sq c, sq_mem_FinSeq hc, fun x hx => ?_⟩
   rw [h x hx, ← sq_mem_Sat φ fun i => by
     refine Fin.lastCases ?_ (fun i => ?_) i
@@ -58,9 +63,11 @@ theorem isTrans_PDef {M : V} (hM : IsTrans M) : IsTrans (PDef M) := fun _ hy z h
 /-! ### The hierarchy -/
 
 /-- The level `L_α(X)` of the constructible hierarchy over `X`. -/
-noncomputable def Lv (X α : V) : V := recV (fun α g => tc (upair X X) ∪ bigU α fun β => PDef (app g β)) α
+noncomputable def Lv (X α : V) : V :=
+  recV (fun α g => tc (upair X X) ∪ bigU α fun β => PDef (app g β)) α
 
-@[defn] protected theorem DT.Lv {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) : DT fun c => Lv (f c) (g c) := by
+@[defn] protected theorem DT.Lv {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) :
+    DT fun c => Lv (f c) (g c) := by
   unfold SetModel.Lv; prove_def
 
 theorem Lv_eq (X α : V) : Lv X α = tc (upair X X) ∪ bigU α fun β => PDef (Lv X β) := by
@@ -103,13 +110,15 @@ theorem Lv_lim {X α : V} (hα : IsLim α) : Lv X α = bigU α (Lv X) := ext fun
 /-- The class `L(X)`. -/
 def InL (X x : V) : Prop := ∃ α, IsOrd α ∧ x ∈ Lv X α
 
-@[defn] protected theorem DP.inL {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) : DP fun c => InL (f c) (g c) := by
+@[defn] protected theorem DP.inL {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) :
+    DP fun c => InL (f c) (g c) := by
   unfold InL; prove_def
 
 theorem InL.mem {X x y : V} (hx : InL X x) (hy : y ∈ x) : InL X y :=
   let ⟨α, hα, h⟩ := hx; ⟨α, hα, isTrans_Lv X α x h y hy⟩
 
-theorem inL_of_mem_tc {X x : V} (h : x ∈ tc (upair X X)) : InL X x := ⟨∅, isOrd_empty, by rwa [Lv_empty]⟩
+theorem inL_of_mem_tc {X x : V} (h : x ∈ tc (upair X X)) : InL X x :=
+  ⟨∅, isOrd_empty, by rwa [Lv_empty]⟩
 
 theorem inL_self (X : V) : InL X X := inL_of_mem_tc (subset_tc _ _ (by simp))
 
@@ -121,19 +130,24 @@ theorem inL_right (x y : V) : InL (opair x y) y :=
 
 /-! ### Hereditarily ordinal definable sets of `L(X)` -/
 
-/-- The class of the ordinal definable sets of `L(X)`: the sets `z ∈ L(X)` that for some ordinal `α` are defined in the
-structure `(V_α ∩ L(X), ∈)` from finitely many ordinals below `α`. -/
-def IsODL (X z : V) : Prop := ∃ α, IsOrd α ∧ z ∈ sep (Vs α) (InL X) ∧ ∃ c, c ∈ Vs (omega : V) ∧ ∃ s, s ∈ FinSeq α ∧
-  ∀ y, y ∈ sep (Vs α) (InL X) → (y = z ↔ snoc s y ∈ Sat (sep (Vs α) (InL X)) c)
+/-- The class of the ordinal definable sets of `L(X)`: the sets `z ∈ L(X)` that for some ordinal `α`
+are defined in the structure `(V_α ∩ L(X), ∈)` from finitely many ordinals below `α`. -/
+def IsODL (X z : V) : Prop :=
+  ∃ α, IsOrd α ∧ z ∈ sep (Vs α) (InL X) ∧
+    ∃ c, c ∈ Vs (omega : V) ∧
+      ∃ s, s ∈ FinSeq α ∧ ∀ y,
+        y ∈ sep (Vs α) (InL X) → (y = z ↔ snoc s y ∈ Sat (sep (Vs α) (InL X)) c)
 
-@[defn] protected theorem DP.isODL {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) : DP fun c => IsODL (f c) (g c) := by
+@[defn] protected theorem DP.isODL {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) :
+    DP fun c => IsODL (f c) (g c) := by
   unfold IsODL; prove_def
 
-/-- The class of the hereditarily ordinal definable sets of `L(X)`: every element of the transitive closure of `{x}` is ordinal
-definable in `L(X)`. -/
+/-- The class of the hereditarily ordinal definable sets of `L(X)`: every element of the transitive
+closure of `{x}` is ordinal definable in `L(X)`. -/
 def IsHODL (X x : V) : Prop := ∀ z, z ∈ tc (upair x x) → IsODL X z
 
-@[defn] protected theorem DP.isHODL {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) : DP fun c => IsHODL (f c) (g c) := by
+@[defn] protected theorem DP.isHODL {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) :
+    DP fun c => IsHODL (f c) (g c) := by
   unfold IsHODL; prove_def
 
 end Defs
@@ -142,7 +156,8 @@ end Defs
 
 namespace EndEmb
 
-variable {W : Type u} {U : Type v} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U] (e : EndEmb W U)
+variable {W : Type u} {U : Type v} [L.Structure W] [L.Structure U] [IsZF W] [IsZF U]
+  (e : EndEmb W U)
 
 @[simp] theorem map_PDef (M : W) : e (PDef M) = PDef (e M) := e.eq_of fun u => by
   rw [mem_PDef]
@@ -152,11 +167,15 @@ variable {W : Type u} {U : Type v} [L.Structure W] [L.Structure U] [IsZF W] [IsZ
     rw [← e.map_FinSeq] at hs
     obtain ⟨c, hc', rfl⟩ := e.mem_map.1 hc
     obtain ⟨s, hs', rfl⟩ := e.mem_map.1 hs
-    have h2 : ∀ x, x ∈ sep M (fun x => snoc s x ∈ Sat M c) ↔ x ∈ M ∧ snoc s x ∈ Sat M c := fun x => mem_sep
-    refine ⟨sep M fun x => snoc s x ∈ Sat M c, mem_PDef.2 ⟨fun x hx => ((h2 x).1 hx).1, c, hc', s, hs', fun x hx => by
+    have h2 : ∀ x, x ∈ sep M (fun x => snoc s x ∈ Sat M c) ↔ x ∈ M ∧ snoc s x ∈ Sat M c :=
+      fun x => mem_sep
+    refine ⟨sep M fun x => snoc s x ∈ Sat M c,
+        mem_PDef.2 ⟨fun x hx => ((h2 x).1 hx).1, c, hc', s, hs', fun x hx => by
       rw [h2, and_iff_right hx]⟩, ?_⟩
-    rw [e.map_sep (P' := fun x => snoc (e s) x ∈ Sat (e M) (e c)) fun x _ => by rw [← map_snoc, ← map_Sat, e.mem_iff] ]
-    exact ext fun x => by rw [mem_sep]; exact ⟨fun hx => ⟨h1 x hx, (h x (h1 x hx)).1 hx⟩, fun hx => (h x hx.1).2 hx.2⟩
+    rw [e.map_sep (P' := fun x => snoc (e s) x ∈ Sat (e M) (e c))
+      fun x _ => by rw [← map_snoc, ← map_Sat, e.mem_iff] ]
+    exact ext fun x => by
+      rw [mem_sep]; exact ⟨fun hx => ⟨h1 x hx, (h x (h1 x hx)).1 hx⟩, fun hx => (h x hx.1).2 hx.2⟩
   · rintro ⟨y, hy, rfl⟩
     obtain ⟨h1, c, hc, s, hs, h⟩ := mem_PDef.1 hy
     refine ⟨e.subset_iff.2 h1, e c, by rw [← e.map_Vs_omega, e.mem_iff]; exact hc, e s, by
@@ -166,7 +185,8 @@ variable {W : Type u} {U : Type v} [L.Structure W] [L.Structure U] [IsZF W] [IsZ
 /-- The levels of the constructible hierarchy over a set are absolute. -/
 @[simp] theorem map_Lv (X α : W) : e (Lv X α) = Lv (e X) (e α) :=
   e.map_recV (fun α g _ => by
-    rw [map_union, map_tc, map_upair, e.map_bigU (F' := fun β => PDef (app (e g) β)) fun β _ => by simp]) α
+    rw [map_union, map_tc, map_upair,
+      e.map_bigU (F' := fun β => PDef (app (e g) β)) fun β _ => by simp]) α
 
 /-- When the two models have the same ordinals, `L(X)` is absolute. -/
 theorem inL_iff (he : ∀ α : U, IsOrd α → ∃ β, e β = α) {X x : W} : InL (e X) (e x) ↔ InL X x := by
@@ -177,8 +197,10 @@ theorem inL_iff (he : ∀ α : U, IsOrd α → ∃ β, e β = α) {X x : W} : In
   · rintro ⟨α, hα, h⟩
     exact ⟨e α, e.isOrd_iff.2 hα, by rwa [← map_Lv, e.mem_iff]⟩
 
-/-- When the two models have the same ordinals, all elements of `L(X)` of the larger model are in the smaller one. -/
-theorem exists_of_inL (he : ∀ α : U, IsOrd α → ∃ β, e β = α) {X : W} {u : U} (h : InL (e X) u) : ∃ x, u = e x := by
+/-- When the two models have the same ordinals, all elements of `L(X)` of the larger model are in
+the smaller one. -/
+theorem exists_of_inL (he : ∀ α : U, IsOrd α → ∃ β, e β = α) {X : W} {u : U} (h : InL (e X) u) :
+    ∃ x, u = e x := by
   obtain ⟨α, hα, h⟩ := h
   obtain ⟨β, rfl⟩ := he α hα
   rw [← map_Lv] at h

@@ -125,11 +125,11 @@ theorem DP.exists_formula {k : ℕ} {P : (Fin k → V) → Prop} (hP : DP P) :
   obtain ⟨φ, hφ⟩ := Set.definable_iff_exists_formula_sum.1 hP
   let S := φ.freeVarFinset.toLeft
   let e := S.equivFin
-  let g : φ.freeVarFinset → Empty ⊕ Fin (S.card + k) := fun x => match h : x.1 with
-    | .inl a => .inr (Fin.castAdd k (e ⟨a, Finset.mem_toLeft.2 (h ▸ x.2)⟩))
+  let g : φ.freeVarFinset → Empty ⊕ Fin (S.card + k) := fun x => match h : x.val with
+    | .inl a => .inr (Fin.castAdd k (e ⟨a, Finset.mem_toLeft.2 (h ▸ x.property)⟩))
     | .inr i => .inr (Fin.natAdd S.card i)
   refine ⟨S.card, (BoundedFormula.relabel id (φ.restrictFreeVar g) :
-    L.BoundedFormula Empty (S.card + k + 0)), fun i => (e.symm i).1.1, fun c => ?_⟩
+    L.BoundedFormula Empty (S.card + k + 0)), fun i => (e.symm i).val.val, fun c => ?_⟩
   have h : P c ↔ φ.Realize (Sum.elim (↑) c) := by
     simpa using Set.ext_iff.1 hφ c
   rw [h]
@@ -243,14 +243,16 @@ private theorem isZ_of_axioms (ax : ∀ φ ∈ ({axExt, axPair, axUnion, axPower
 instance [h : V ⊨ ZT] : IsZT V := by
   have ax : ∀ φ ∈ ZT, V ⊨ φ := fun φ hφ => Theory.realize_sentence_of_mem ZT hφ
   have := isZ_of_axioms (V := V)
-    (fun φ hφ => ax φ (.inl (by simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hφ ⊢; tauto)))
-    (fun n φ => ax _ (.inr ⟨⟨n, φ⟩, rfl⟩))
+    (fun φ hφ =>
+      ax φ (.inl (by simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hφ ⊢; tauto)))
+      (fun n φ => ax _ (.inr ⟨⟨n, φ⟩, rfl⟩))
   have h7 := ax axTrans (by simp [ZT])
   exact ⟨by simpa [axTrans, Sentence.Realize, Formula.Realize, Fin.snoc] using h7⟩
 
 instance [h : V ⊨ ZF] : IsZF V := by
   have ax : ∀ φ ∈ ZF, V ⊨ φ := fun φ hφ => Theory.realize_sentence_of_mem ZF hφ
-  have := isZ_of_axioms (V := V) (fun φ hφ => ax φ (.inl (.inl hφ))) (fun n φ => ax _ (.inl (.inr ⟨⟨n, φ⟩, rfl⟩)))
+  have := isZ_of_axioms (V := V) (fun φ hφ => ax φ (.inl (.inl hφ)))
+    (fun n φ => ax _ (.inl (.inr ⟨⟨n, φ⟩, rfl⟩)))
   refine { replacement := fun F hF a hfun => ?_ }
   obtain ⟨n, φ, c, hφ⟩ := hF.exists_formula
   have key : ∀ x y, F x y ↔
@@ -267,7 +269,9 @@ instance [h : V ⊨ ZF] : IsZF V := by
 instance [h : V ⊨ ZFC] : IsZFC V := by
   have ax : ∀ φ ∈ ZFC, V ⊨ φ := fun φ hφ => Theory.realize_sentence_of_mem ZFC hφ
   have : V ⊨ ZF := (Theory.model_iff _).2 fun φ hφ => ax φ (.inl hφ)
-  exact { choice := by simpa [axChoice, Sentence.Realize, Formula.Realize, Fin.snoc] using ax axChoice (.inr rfl) }
+  exact { choice := by
+            simpa [axChoice, Sentence.Realize, Formula.Realize, Fin.snoc]
+              using ax axChoice (.inr rfl) }
 
 /-- A model with the laws of ZF satisfies the theory `ZF`. -/
 theorem models_ZF [IsZF V] : V ⊨ ZF := by

@@ -6,8 +6,8 @@ public import SetModel.SetTheory.EndEmbedding
 /-!
 # Elementary submodels that capture a stationary set
 
-If `a` is stationary and its elements are small, then there is a small elementary submodel `N`, containing any given
-countable set of parameters, with `N ∩ ⋃ a ∈ a` (`IsStat.exists_isElem`).
+If `a` is stationary and its elements are small, then there is a small elementary submodel `N`,
+containing any given countable set of parameters, with `N ∩ ⋃ a ∈ a` (`IsStat.exists_isElem`).
 -/
 
 @[expose] public section
@@ -43,8 +43,8 @@ theorem fins_bigU {X Y s : V} {K : V → V} (hK : DT fun c : Fin 1 → V => K (c
   have hK' : ∀ {n : ℕ} {f : (Fin n → V) → V}, DT f → DT fun c => K (f c) := fun hf =>
     hK.subst (t := fun _ => _) fun _ => hf
   suffices h' : (∀ z, z ∈ s → K z ∈ fins Y) → bigU s K ∈ fins Y from h' h
-  refine fins_induction (P := fun s => (∀ z, z ∈ s → K z ∈ fins Y) → bigU s K ∈ fins Y) (fun _ => ?_)
-    (fun s x _ _ ih h => ?_) hs
+  refine fins_induction (P := fun s => (∀ z, z ∈ s → K z ∈ fins Y) → bigU s K ∈ fins Y)
+    (fun _ => ?_) (fun s x _ _ ih h => ?_) hs
   · rw [show bigU ∅ K = ∅ from eq_empty_iff.2 fun z hz => by
       obtain ⟨y, hy, -⟩ := (mem_bigU).1 hz; exact notMem_empty y hy]
     exact empty_mem_fins Y
@@ -62,14 +62,16 @@ theorem fins_bigU {X Y s : V} {K : V → V} (hK : DT fun c : Fin 1 → V => K (c
 
 theorem fins_leC_omega {X s : V} (h : s ∈ fins X) : s ≼ᶜ omega := by
   obtain ⟨k, hk, f, hf, rfl⟩ := exists_fin_enum h
-  refine LeC.trans (leC_of_surj_ord (isOrd_of_mem_omega hk) (F := app f) fun b hb => ?_) (leC_of_subset (isOrd_omega.1 k hk))
+  refine LeC.trans (leC_of_surj_ord (isOrd_of_mem_omega hk) (F := app f) fun b hb => ?_)
+    (leC_of_subset (isOrd_omega.1 k hk))
   obtain ⟨a, ha⟩ := mem_ran.1 hb
   have h1 := (opair_mem_prod.1 (hf.1 _ ha)).1
   exact ⟨a, h1, ((hf.opair_mem_iff h1).1 ha).symm⟩
 
 /-- An enumeration of a countable set, with a default value. -/
 theorem exists_enum_omega {x : V} (z₀ : V) (h : x ≼ᶜ omega) : ∃ f, IsFn f omega ∧
-    (∀ k, k ∈ (omega : V) → app f k ∈ x ∨ app f k = z₀) ∧ ∀ y, y ∈ x → ∃ k, k ∈ (omega : V) ∧ app f k = y := by
+    (∀ k, k ∈ (omega : V) → app f k ∈ x ∨ app f k = z₀) ∧
+    ∀ y, y ∈ x → ∃ k, k ∈ (omega : V) ∧ app f k = y := by
   obtain ⟨j, hj, hj'⟩ := h
   obtain ⟨f, hf, hf'⟩ := exists_fn_of_unique (R := fun k y => (y ∈ x ∧ app j y = k) ∨
     (¬ ∃ y, y ∈ x ∧ app j y = k) ∧ y = z₀) (omega : V) (fun k _ => by
@@ -81,7 +83,8 @@ theorem exists_enum_omega {x : V} (z₀ : V) (h : x ≼ᶜ omega) : ∃ f, IsFn 
       · exact (h3 ⟨y, h1, h2⟩).elim
       · exact (h1 ⟨y', h3, h4⟩).elim
       · rfl)
-  refine ⟨f, hf, fun k hk => (hf' k hk).imp (fun h => h.1) fun h => h.2, fun y hy => ⟨_, hj.app_mem hy, ?_⟩⟩
+  refine ⟨f, hf, fun k hk => (hf' k hk).imp (fun h => h.1) fun h => h.2,
+    fun y hy => ⟨_, hj.app_mem hy, ?_⟩⟩
   rcases hf' _ (hj.app_mem hy) with ⟨h1, h2⟩ | ⟨h1, -⟩
   · exact hj' _ _ h1 hy h2
   · exact (h1 ⟨y, hy, rfl⟩).elim
@@ -102,7 +105,8 @@ theorem Hull_finitary (hB : IsAlg B g c) {x S : V} (hx : x ⊆ B) (hS : S ⊆ B)
   have hne : ∀ t : V, ∃ y, y ∈ t ∪ S := fun t => let ⟨y, hy⟩ := h0; ⟨y, mem_union.2 (.inr hy)⟩
   have hel : ∀ t, t ∈ fins x → IsElem B g c (Hull B g c (t ∪ S)) := fun t ht =>
     isElem_Hull hB (hsub t ht) (hne t)
-  refine Hull_subset (fun z hz => (mem_bigU).2 ?_) ⟨fun z hz => ?_, ?_, fun y z hy hz => ?_, fun f hf z hz => ?_⟩
+  refine Hull_subset (fun z hz => (mem_bigU).2 ?_) ⟨fun z hz => ?_, ?_, fun y z hy hz => ?_,
+    fun f hf z hz => ?_⟩
   · rcases mem_union.1 hz with hz | hz
     · exact ⟨upair z z, singleton_mem_fins hz, subset_Hull z (by simp)⟩
     · exact ⟨∅, empty_mem_fins x, subset_Hull z (by simp [hz])⟩
@@ -129,10 +133,13 @@ section ZFC
 variable [IsZFC V]
 
 theorem fins_sizeLt {κ X : V} (hκ : SmallCard κ) (hX : SizeLt X κ) : SizeLt (fins X) κ := by
-  have hF : DT fun c : Fin 2 → V => upair (c 0 ∪ upair (c 1) (c 1)) (c 0 ∪ upair (c 1) (c 1)) := by prove_def
-  refine SmallCard.subset (y := clo (fun x y => upair (x ∪ upair y y) (x ∪ upair y y)) (upair ∅ ∅ ∪ X)) (fun s hs => ?_)
+  have hF : DT fun c : Fin 2 → V => upair (c 0 ∪ upair (c 1) (c 1)) (c 0 ∪ upair (c 1) (c 1)) := by
+    prove_def
+  refine SmallCard.subset (y := clo (fun x y => upair (x ∪ upair y y) (x ∪ upair y y))
+    (upair ∅ ∅ ∪ X)) (fun s hs => ?_)
     (sizeLt_clo hF hκ (hκ.union (hκ.singleton _) hX) fun _ _ _ _ => hκ.singleton _)
-  exact (mem_fins.1 hs).2 _ (subset_clo hF _ (by simp)) fun t ht x hx => clo_closed hF ht (subset_clo hF x (mem_union.2 (.inr hx))) _ (by simp)
+  exact (mem_fins.1 hs).2 _ (subset_clo hF _ (by simp)) fun t ht x hx =>
+    clo_closed hF ht (subset_clo hF x (mem_union.2 (.inr hx))) _ (by simp)
 
 /-- A set is finite or contains a copy of `ω`. -/
 theorem mem_fins_or_omega_leC (Z : V) : Z ∈ fins Z ∨ omega ≼ᶜ Z := by
@@ -145,9 +152,11 @@ theorem mem_fins_or_omega_leC (Z : V) : Z ∈ fins Z ∨ omega ≼ᶜ Z := by
   · exact .inr (leC_of (F := app f) (fun ξ hξ => hfZ ξ (h ξ hξ)) fun ξ η hξ hη he =>
       hinj ξ η (h ξ hξ) (h η hη) he)
 
-/-- A small elementary submodel, with given parameters, that captures a stationary set of small sets. -/
-theorem IsStat.exists_isElem {B g c : V} (hB : IsAlg B g c) {κ a S : V} (hκ : SmallCard κ) (ha : IsStat a)
-    (haκ : ∀ x, x ∈ a → SizeLt x κ) (haB : sUnion a ⊆ B) (hS : S ⊆ B) (h0 : ∃ y, y ∈ S) (hSω : S ≼ᶜ omega) :
+/-- A small elementary submodel, with given parameters, that captures a stationary set of small
+sets. -/
+theorem IsStat.exists_isElem {B g c : V} (hB : IsAlg B g c) {κ a S : V} (hκ : SmallCard κ)
+    (ha : IsStat a) (haκ : ∀ x, x ∈ a → SizeLt x κ) (haB : sUnion a ⊆ B) (hS : S ⊆ B)
+    (h0 : ∃ y, y ∈ S) (hSω : S ≼ᶜ omega) :
     ∃ N, IsElem B g c N ∧ S ⊆ N ∧ SizeLt N κ ∧ N ∩ sUnion a ∈ a := by
   -- it is enough to find `x ∈ a` closed under the traces of the hulls of finite sets
   suffices h : ∃ x, x ∈ a ∧ ∀ t, t ∈ fins x → Hull B g c (t ∪ S) ∩ sUnion a ⊆ x by
@@ -175,8 +184,9 @@ theorem IsStat.exists_isElem {B g c : V} (hB : IsAlg B g c) {κ a S : V} (hκ : 
     rw [app_lam (empty_mem_fins _)]; exact (mem_inter.1 hz).2
   · obtain ⟨ω₁, hω₁⟩ := exists_omega1 (V := V)
     have hE : ∀ t, t ∈ fins Z → Hull B g c (t ∪ S) ∩ Z ≼ᶜ omega := fun t ht =>
-      hω₁.sizeLt_iff.1 (.mono (leC_of_subset fun z hz => (mem_inter.1 hz).1) (sizeLt_Hull hω₁.smallCard
-        (hω₁.smallCard.union (hω₁.sizeLt_iff.2 (fins_leC_omega ht)) (hω₁.sizeLt_iff.2 hSω))))
+      hω₁.sizeLt_iff.1 (.mono (leC_of_subset fun z hz => (mem_inter.1 hz).1)
+        (sizeLt_Hull hω₁.smallCard
+          (hω₁.smallCard.union (hω₁.sizeLt_iff.2 (fins_leC_omega ht)) (hω₁.sizeLt_iff.2 hSω))))
     -- enumerations of the traces
     obtain ⟨E, hE1, hE2⟩ := exists_fn (R := fun t f => (∀ k, k ∈ (omega : V) →
       app f k ∈ Hull B g c (t ∪ S) ∩ Z ∨ app f k = app i ∅) ∧ ∀ y, y ∈ Hull B g c (t ∪ S) ∩ Z →
@@ -189,16 +199,18 @@ theorem IsStat.exists_isElem {B g c : V} (hB : IsAlg B g c) {κ a S : V} (hκ : 
     let K : V → V → V := fun s z => sep Z fun w => ∃ k, k ∈ (omega : V) ∧ z = app i k ∧
       (w = app i (succ k) ∨ w = app (app E s) k ∨ w = app (app E (s \ upair z z)) k)
     have hK : ∀ s z w, w ∈ K s z ↔ w ∈ Z ∧ ∃ k, k ∈ (omega : V) ∧ z = app i k ∧
-      (w = app i (succ k) ∨ w = app (app E s) k ∨ w = app (app E (s \ upair z z)) k) := fun s z w => mem_sep
+      (w = app i (succ k) ∨ w = app (app E s) k ∨ w = app (app E (s \ upair z z)) k) :=
+      fun s z w => mem_sep
     have hKf : ∀ s z, s ∈ fins Z → K s z ∈ fins Z := fun s z hs => by
       by_cases hz : ∃ k, k ∈ (omega : V) ∧ z = app i k
       · obtain ⟨k, hk, rfl⟩ := hz
         have h1 := hi.app_mem (succ_mem_omega hk)
         have h2 := hEZ s k hs hk
         have h3 := hEZ _ k (fins_sdiff (app i k) hs) hk
-        rw [show K s (app i k) = upair (app i (succ k)) (app i (succ k)) ∪ (upair (app (app E s) k) (app (app E s) k) ∪
-          upair (app (app E (s \ upair (app i k) (app i k))) k) (app (app E (s \ upair (app i k) (app i k))) k)) from
-            ext fun w => by
+        rw [show K s (app i k) = upair (app i (succ k)) (app i (succ k)) ∪
+          (upair (app (app E s) k) (app (app E s) k) ∪
+            upair (app (app E (s \ upair (app i k) (app i k))) k)
+              (app (app E (s \ upair (app i k) (app i k))) k)) from ext fun w => by
               rw [hK]
               simp only [mem_union, mem_upair, or_self]
               constructor
@@ -208,7 +220,8 @@ theorem IsStat.exists_isElem {B g c : V} (hB : IsAlg B g c) {κ a S : V} (hκ : 
               · intro h5
                 refine ⟨?_, k, hk, rfl, h5⟩
                 rcases h5 with rfl | rfl | rfl <;> assumption]
-        exact union_mem_fins (singleton_mem_fins h1) (union_mem_fins (singleton_mem_fins h2) (singleton_mem_fins h3))
+        exact union_mem_fins (singleton_mem_fins h1)
+          (union_mem_fins (singleton_mem_fins h2) (singleton_mem_fins h3))
       · rw [show K s z = ∅ from eq_empty_iff.2 fun w hw => by
           obtain ⟨-, k, hk, h, -⟩ := (hK s z w).1 hw; exact hz ⟨k, hk, h⟩]
         exact empty_mem_fins Z
@@ -229,16 +242,21 @@ theorem IsStat.exists_isElem {B g c : V} (hB : IsAlg B g c) {κ a S : V} (hκ : 
     have h3 : ∀ k, k ∈ (omega : V) → app i k ∈ x := fun k hk =>
       omega_induction (P := fun k => app i k ∈ x) (by prove_def)
         (h2 ∅ (empty_mem_fins x) _ (by simp [F])) (fun k hk ih => h2 _ (singleton_mem_fins ih) _ (by
-          refine mem_union.2 (.inr ((mem_bigU).2 ⟨app i k, by simp, (hK _ _ _).2 ⟨hi.app_mem (succ_mem_omega hk),
-            k, hk, rfl, .inl rfl⟩⟩)))) hk
+          refine mem_union.2 (.inr
+            ((mem_bigU).2 ⟨app i k, by simp,
+              (hK _ _ _).2 ⟨hi.app_mem (succ_mem_omega hk), k, hk, rfl, .inl rfl⟩⟩)))) hk
     refine ⟨x, hx, fun t ht z hz => ?_⟩
     have htZ := fins_mono hxZ t ht
     obtain ⟨k, hk, rfl⟩ := (hE2 t htZ).2 z hz
     by_cases hkt : app i k ∈ t
-    · exact h2 t ht _ (mem_union.2 (.inr ((mem_bigU).2 ⟨app i k, hkt, (hK _ _ _).2 ⟨hEZ t k htZ hk, k, hk, rfl,
-        .inr (.inl rfl)⟩⟩)))
-    · refine h2 (t ∪ upair (app i k) (app i k)) (insert_mem_fins ht (h3 k hk)) _ (mem_union.2 (.inr ((mem_bigU).2
-        ⟨app i k, by simp, (hK _ _ _).2 ⟨hEZ t k htZ hk, k, hk, rfl, .inr (.inr ?_)⟩⟩)))
+    · exact h2 t ht
+        _ (mem_union.2 (.inr
+          ((mem_bigU).2 ⟨app i k, hkt,
+            (hK _ _ _).2 ⟨hEZ t k htZ hk, k, hk, rfl, .inr (.inl rfl)⟩⟩)))
+    · refine h2 (t ∪ upair (app i k) (app i k)) (insert_mem_fins ht (h3 k hk))
+        _ (mem_union.2 (.inr
+          ((mem_bigU).2 ⟨app i k, by simp,
+            (hK _ _ _).2 ⟨hEZ t k htZ hk, k, hk, rfl, .inr (.inr ?_)⟩⟩)))
       rw [show (t ∪ upair (app i k) (app i k)) \ upair (app i k) (app i k) = t from ext fun w => by
         simp only [mem_sdiff, mem_union, mem_upair, or_self]
         constructor

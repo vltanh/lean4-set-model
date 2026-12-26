@@ -7,8 +7,8 @@ public import SetModel.SetTheory.Cardinals
 # Directed-closed forcing and the box modality
 
 * `DirClosed κ P R`: every directed set of fewer than `κ` conditions of `(P, R)` has a lower bound.
-* `Box κ φ a`: every condition of every `κ`-directed-closed forcing notion forces `φ` of the canonical
-  names of the parameters `a`. It is a definable predicate of `κ` and `a` over any model.
+* `Box κ φ a`: every condition of every `κ`-directed-closed forcing notion forces `φ` of the
+  canonical names of the parameters `a`. It is a definable predicate of `κ` and `a` over any model.
 -/
 
 @[expose] public section

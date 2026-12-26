@@ -13,8 +13,8 @@ public meta import SetModel.SetTheory.DefnAttr
 it carries the notation `x ∈ y`, with no assumption of well-foundedness.
 
 `DP P` says that the predicate `P` of `n` variables is definable over `V` with parameters, and
-`DT f` that the function `f` of `n` variables has a definable graph. The tactic `prove_def` proves such
-goals by recursion on the expression.
+`DT f` that the function `f` of `n` variables has a definable graph. The tactic `prove_def` proves
+such goals by recursion on the expression.
 -/
 
 @[expose] public section

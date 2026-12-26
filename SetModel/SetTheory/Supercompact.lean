@@ -6,9 +6,9 @@ public import SetModel.SetTheory.Elementary
 /-!
 # Normal measures and supercompact cardinals
 
-`IsNormalMeasure U δ X` says that `U` is a `δ`-complete, fine and normal ultrafilter on `Pk δ X`, the
-set of subsets of `X` of size less than `δ`. A cardinal `δ` is supercompact when for every ordinal
-`lam ≥ δ` there is such a `U` on `Pk δ lam`.
+`IsNormalMeasure U δ X` says that `U` is a `δ`-complete, fine and normal ultrafilter on `Pk δ X`,
+the set of subsets of `X` of size less than `δ`. A cardinal `δ` is supercompact when for every
+ordinal `lam ≥ δ` there is such a `U` on `Pk δ lam`.
 -/
 
 @[expose] public section

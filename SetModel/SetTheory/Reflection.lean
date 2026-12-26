@@ -100,7 +100,8 @@ theorem DP2.rIn {n : ℕ} (φ : L.BoundedFormula Empty n) : ∀ {m : ℕ} {f : (
       (P' := fun c x => x ∈ f' c → RIn (f' c) φ (Fin.snoc (fun i => v' i c) x))
         (DP2.imp (DP2.mem (.var _) hf.comp_init) ?_)
     have := ih (v := Fin.snoc (fun i c => v i (Fin.init c)) fun c => c (Fin.last m))
-      (v' := Fin.snoc (fun i c => v' i (Fin.init c)) fun c => c (Fin.last m)) hf.comp_init fun i => by
+      (v' := Fin.snoc (fun i c => v' i (Fin.init c)) fun c => c (Fin.last m))
+      hf.comp_init fun i => by
         refine Fin.lastCases ?_ (fun i => ?_) i
         · simpa using DT2.var _
         · simpa using (hv i).comp_init
@@ -127,15 +128,17 @@ def Reflects {n : ℕ} (φ : L.BoundedFormula Empty n) (Θ : V) : Prop :=
 
 theorem DP2.reflects [IsZF W] {n : ℕ} (φ : L.BoundedFormula Empty n) :
     DP2 (fun c : Fin 1 → V => Reflects φ (c 0)) fun c : Fin 1 → W => Reflects φ (c 0) := by
-  have hall : ∀ k : ℕ, k ≤ n → DP2 (fun c : Fin (1 + n) → V => ∀ i : Fin n, i.1 < k →
+  have hall : ∀ k : ℕ, k ≤ n → DP2 (fun c : Fin (1 + n) → V => ∀ i : Fin n, i.val < k →
       c (Fin.natAdd 1 i) ∈ Vs (c (Fin.castAdd n 0)))
-      fun c : Fin (1 + n) → W => ∀ i : Fin n, i.1 < k → c (Fin.natAdd 1 i) ∈ Vs (c (Fin.castAdd n 0)) := by
+      fun c : Fin (1 + n) → W =>
+        ∀ i : Fin n, i.val < k → c (Fin.natAdd 1 i) ∈ Vs (c (Fin.castAdd n 0)) := by
     intro k hk
     induction k with
     | zero => exact DP2.true.congr (fun _ => by simp) fun _ => by simp
     | succ k ih =>
       have h1 : DP2 (fun c : Fin (1 + n) → V => c (Fin.natAdd 1 ⟨k, hk⟩) ∈ Vs (c (Fin.castAdd n 0)))
-        fun c : Fin (1 + n) → W => c (Fin.natAdd 1 ⟨k, hk⟩) ∈ Vs (c (Fin.castAdd n 0)) := by prove_same
+        fun c : Fin (1 + n) → W => c (Fin.natAdd 1 ⟨k, hk⟩) ∈ Vs (c (Fin.castAdd n 0)) := by
+        prove_same
       refine ((ih (by omega)).and h1).congr (fun c => ?_) fun c => ?_ <;>
       · refine ⟨fun h => ⟨fun i hi => h i (by omega), h ⟨k, hk⟩ (by simp)⟩, fun h i hi => ?_⟩
         rcases Nat.lt_succ_iff_lt_or_eq.1 hi with h' | h'
@@ -198,8 +201,10 @@ theorem lst_eq_iff {P : V → Prop} {x : V} : x = lst P ↔
     refine (hP.rename (Fin.snoc (fun i => i.castSucc.castSucc) (Fin.last (m + 1)))).congr
       (fun c => ?_) fun c => ?_ <;>
     · simp [Fin.init_def]
-  have h2 : DP2 (fun c : Fin (m + 3) → V => P (Fin.init (Fin.init (Fin.init c))) (c (Fin.last (m + 2))))
-      fun c : Fin (m + 3) → W => P' (Fin.init (Fin.init (Fin.init c))) (c (Fin.last (m + 2))) := by
+  have h2 :
+      DP2 (fun c : Fin (m + 3) → V => P (Fin.init (Fin.init (Fin.init c))) (c (Fin.last (m + 2))))
+        fun c : Fin (m + 3) → W =>
+          P' (Fin.init (Fin.init (Fin.init c))) (c (Fin.last (m + 2))) := by
     refine (hP.rename (Fin.snoc (fun i => i.castSucc.castSucc.castSucc) (Fin.last (m + 2)))).congr
       (fun c => ?_) fun c => ?_ <;>
     · simp [Fin.init_def]
@@ -235,7 +240,8 @@ theorem exists_witness_bound (A : V) : ∀ {k : ℕ} {P : (Fin (k + 1) → V) �
       · obtain ⟨y, hy⟩ := h
         exact ⟨succ (rk y), (isOrd_rk y).succ, fun c _ _ => ⟨y, mem_Vs_succ_rk y, by
           rwa [Subsingleton.elim c Fin.elim0]⟩⟩
-      · exact ⟨∅, isOrd_empty, fun c _ h' => (h (by rwa [Subsingleton.elim c Fin.elim0] at h')).elim⟩
+      · exact ⟨∅, isOrd_empty,
+          fun c _ h' => (h (by rwa [Subsingleton.elim c Fin.elim0] at h')).elim⟩
   | k + 1, P, hP => by
       -- the property of the first variables, for a fixed value of the last one
       have hsw : ∀ (c : Fin k → V) (x y : V), (Fin.snoc (Fin.snoc c x) y : Fin (k + 2) → V) =
@@ -244,11 +250,13 @@ theorem exists_witness_bound (A : V) : ∀ {k : ℕ} {P : (Fin (k + 1) → V) �
         intro c x y
         funext i
         refine Fin.lastCases ?_ (fun i => Fin.lastCases ?_ (fun i => ?_) i) i <;> simp
-      have hPx : ∀ x, DP fun d : Fin (k + 1) → V => P (Fin.snoc (Fin.snoc (Fin.init d) x) (d (Fin.last k))) := by
+      have hPx :
+          ∀ x, DP fun d : Fin (k + 1) → V =>
+            P (Fin.snoc (Fin.snoc (Fin.init d) x) (d (Fin.last k))) := by
         intro x
         refine (hP.subst (t := (Fin.snoc (Fin.snoc (fun i (d : Fin (k + 1) → V) => d i.castSucc)
-          fun _ => x) (fun d => d (Fin.last k)) : Fin (k + 2) → (Fin (k + 1) → V) → V)) fun i => ?_).congr
-            fun d => ?_
+          fun _ => x) (fun d => d (Fin.last k)) :
+          Fin (k + 2) → (Fin (k + 1) → V) → V)) fun i => ?_).congr fun d => ?_
         · refine Fin.lastCases ?_ (fun i => Fin.lastCases ?_ (fun i => ?_) i) i
           · simpa using DT.var _
           · simpa using DT.const x
@@ -259,32 +267,36 @@ theorem exists_witness_bound (A : V) : ∀ {k : ℕ} {P : (Fin (k + 1) → V) �
       have hF : DP fun c : Fin 2 → V => F (c 0) (c 1) := by
         refine DP.and (by prove_def) ?_
         have hall : DP fun c : Fin (2 + k) → V => ∀ i : Fin k, c (Fin.natAdd 2 i) ∈ A := by
-          have : ∀ j : ℕ, j ≤ k → DP fun c : Fin (2 + k) → V => ∀ i : Fin k, i.1 < j →
+          have : ∀ j : ℕ, j ≤ k → DP fun c : Fin (2 + k) → V => ∀ i : Fin k, i.val < j →
               c (Fin.natAdd 2 i) ∈ A := by
             intro j hj
             induction j with
             | zero => exact (DP.const True).congr fun _ => by simp
             | succ j ih =>
               refine ((ih (by omega)).and (DP.mem (DT.var (Fin.natAdd 2 ⟨j, hj⟩)) (.const A))).congr
-                fun c => ⟨fun h => ⟨fun i hi => h i (by omega), h ⟨j, hj⟩ (by simp)⟩, fun h i hi => ?_⟩
+                fun c => ⟨fun h => ⟨fun i hi => h i (by omega), h ⟨j, hj⟩ (by simp)⟩,
+                  fun h i hi => ?_⟩
               rcases Nat.lt_succ_iff_lt_or_eq.1 hi with h' | h'
               · exact h.1 i h'
               · obtain rfl : i = ⟨j, hj⟩ := Fin.ext h'
                 exact h.2
           exact (this k le_rfl).congr fun c => by simp
         have hPP : DP fun c : Fin (2 + k + 1) → V => P (Fin.snoc (Fin.snoc
-            (fun i => Fin.init c (Fin.natAdd 2 i)) (Fin.init c (Fin.castAdd k 0))) (c (Fin.last _))) := by
+            (fun i => Fin.init c (Fin.natAdd 2 i)) (Fin.init c (Fin.castAdd k 0)))
+            (c (Fin.last _))) := by
           refine (hP.subst (t := (Fin.snoc (Fin.snoc (fun i (d : Fin (2 + k + 1) → V) =>
             Fin.init d (Fin.natAdd 2 i)) fun d => Fin.init d (Fin.castAdd k 0))
-              (fun d => d (Fin.last _)) : Fin (k + 2) → (Fin (2 + k + 1) → V) → V)) fun i => ?_).congr
-                fun d => iff_of_eq (congrArg P ?_)
+              (fun d => d (Fin.last _)) :
+              Fin (k + 2) → (Fin (2 + k + 1) → V) → V)) fun i => ?_).congr fun d =>
+                iff_of_eq (congrArg P ?_)
           · refine Fin.lastCases ?_ (fun i => Fin.lastCases ?_ (fun i => ?_) i) i
             · simpa using DT.var _
             · simpa using DT.init_var _
             · simpa using DT.init_var _
           · funext i
             refine Fin.lastCases ?_ (fun i => Fin.lastCases ?_ (fun i => ?_) i) i <;> simp
-        have := DP.all_tuple (m := 2) (k := k) (hall.imp ((DP.ex (P := fun (c : Fin (2 + k) → V) y =>
+        have := DP.all_tuple (m := 2) (k := k)
+            (hall.imp ((DP.ex (P := fun (c : Fin (2 + k) → V) y =>
           P (Fin.snoc (Fin.snoc (fun i => c (Fin.natAdd 2 i)) (c (Fin.castAdd k 0))) y)) hPP).imp
             (DP.ex (P := fun (c : Fin (2 + k) → V) y => y ∈ Vs (c (Fin.castAdd k 1)) ∧
               P (Fin.snoc (Fin.snoc (fun i => c (Fin.natAdd 2 i)) (c (Fin.castAdd k 0))) y))
@@ -337,13 +349,15 @@ theorem exists_reflecting_op {n : ℕ} (φ : L.BoundedFormula Empty n) : ∃ G :
   have hsplit : ∀ {G H : V → V}, (∀ α, IsOrd α → IsOrd (G α)) → (∀ α, IsOrd α → IsOrd (H α)) →
       ∀ Θ, IsLim Θ → (∀ α, α ∈ Θ → G α ∪ H α ∈ Θ) → ∀ α, α ∈ Θ → G α ∈ Θ ∧ H α ∈ Θ :=
     fun hG hH Θ hΘ hcl α hα =>
-      ⟨(hG α (hΘ.1.mem hα)).mem_of_subset_of_mem hΘ.1 (fun z hz => mem_union.2 (.inl hz)) (hcl α hα),
-        (hH α (hΘ.1.mem hα)).mem_of_subset_of_mem hΘ.1 (fun z hz => mem_union.2 (.inr hz)) (hcl α hα)⟩
+      ⟨(hG α (hΘ.1.mem hα)).mem_of_subset_of_mem hΘ.1 (fun z hz => mem_union.2 (.inl hz))
+        (hcl α hα), (hH α (hΘ.1.mem hα)).mem_of_subset_of_mem hΘ.1
+          (fun z hz => mem_union.2 (.inr hz)) (hcl α hα)⟩
   induction φ with
   | falsum => exact ⟨fun α => α, .var 0, fun _ h => h, fun Θ _ _ c _ => Iff.rfl⟩
   | equal s t =>
     exact ⟨fun α => α, .var 0, fun _ h => h, fun Θ _ _ c _ => (realize_equal' s t c).symm⟩
-  | rel r ts => exact ⟨fun α => α, .var 0, fun _ h => h, fun Θ _ _ c _ => (realize_rel' r ts c).symm⟩
+  | rel r ts =>
+    exact ⟨fun α => α, .var 0, fun _ h => h, fun Θ _ _ c _ => (realize_rel' r ts c).symm⟩
   | imp φ ψ ih₁ ih₂ =>
     obtain ⟨G, hG, hGo, h1⟩ := ih₁
     obtain ⟨H, hH, hHo, h2⟩ := ih₂
@@ -365,17 +379,20 @@ theorem exists_reflecting_op {n : ℕ} (φ : L.BoundedFormula Empty n) : ∃ G :
       (∃ y, ¬ φ.Realize Empty.elim (Fin.snoc c y)) →
         ∃ y, y ∈ Vs β ∧ ¬ φ.Realize Empty.elim (Fin.snoc c y)
     have hQ : DP fun c : Fin 2 → V => Q (c 0) (c 1) := by
-      have hall : DP fun c : Fin (2 + n) → V => ∀ i : Fin n, c (Fin.natAdd 2 i) ∈ Vs (c (Fin.castAdd n 0)) := by
-        have : ∀ j : ℕ, j ≤ n → DP fun c : Fin (2 + n) → V => ∀ i : Fin n, i.1 < j →
+      have hall : DP fun c : Fin (2 + n) → V =>
+          ∀ i : Fin n, c (Fin.natAdd 2 i) ∈ Vs (c (Fin.castAdd n 0)) := by
+        have : ∀ j : ℕ, j ≤ n → DP fun c : Fin (2 + n) → V => ∀ i : Fin n, i.val < j →
             c (Fin.natAdd 2 i) ∈ Vs (c (Fin.castAdd n 0)) := by
           intro j hj
           induction j with
           | zero => exact (DP.const True).congr fun _ => by simp
           | succ j ih =>
-            have h2 : DP fun c : Fin (2 + n) → V => c (Fin.natAdd 2 ⟨j, hj⟩) ∈ Vs (c (Fin.castAdd n 0)) := by
+            have h2 : DP fun c : Fin (2 + n) → V =>
+                c (Fin.natAdd 2 ⟨j, hj⟩) ∈ Vs (c (Fin.castAdd n 0)) := by
               prove_def
             refine ((ih (by omega)).and h2).congr
-              fun c => ⟨fun h => ⟨fun i hi => h i (by omega), h ⟨j, hj⟩ (by simp)⟩, fun h i hi => ?_⟩
+              fun c => ⟨fun h => ⟨fun i hi => h i (by omega), h ⟨j, hj⟩ (by simp)⟩,
+                fun h i hi => ?_⟩
             rcases Nat.lt_succ_iff_lt_or_eq.1 hi with h' | h'
             · exact h.1 i h'
             · obtain rfl : i = ⟨j, hj⟩ := Fin.ext h'
@@ -418,8 +435,8 @@ theorem exists_reflecting_op {n : ℕ} (φ : L.BoundedFormula Empty n) : ∃ G :
 
 /-! ### Closed stages of large cofinality -/
 
-/-- Above every ordinal there is a limit ordinal `Θ` closed under a given definable operation on ordinals, and
-such that `V_Θ` contains its subsets of size less than the regular cardinal `δ`. -/
+/-- Above every ordinal there is a limit ordinal `Θ` closed under a given definable operation on
+ordinals, and such that `V_Θ` contains its subsets of size less than the regular cardinal `δ`. -/
 theorem exists_closed_stage {δ α₀ : V} (hδ : IsReg δ) (hα₀ : IsOrd α₀) {G : V → V}
     (hG : DT fun c : Fin 1 → V => G (c 0)) (hGo : ∀ α, IsOrd α → IsOrd (G α)) :
     ∃ Θ, IsLim Θ ∧ α₀ ∈ Θ ∧ (∀ α, α ∈ Θ → G α ∈ Θ) ∧ ∀ s, s ⊆ Vs Θ → SizeLt s δ → s ∈ Vs Θ := by
@@ -499,7 +516,8 @@ theorem exists_closed_stage {δ α₀ : V} (hδ : IsReg δ) (hα₀ : IsOrd α�
       have hν : app f z ∈ γ := hf.app_mem hz
       have h2 := hb _ hν
       rw [app_lam hν] at h2
-      obtain ⟨-, ⟨w, hw, hwz, h3⟩, -⟩ := lst_spec (P := R (app f z)) (hδ.1.1.mem hξ) ⟨z, hz, rfl, h1⟩
+      obtain ⟨-, ⟨w, hw, hwz, h3⟩, -⟩ :=
+        lst_spec (P := R (app f z)) (hδ.1.1.mem hξ) ⟨z, hz, rfl, h1⟩
       obtain rfl := hfi w z hw hz hwz
       exact hmono _ h2 _ h3
     refine (mem_Vs hΘo).2 (htS β hβ _ ?_)

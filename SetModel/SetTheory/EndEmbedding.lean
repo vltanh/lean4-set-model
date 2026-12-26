@@ -7,11 +7,11 @@ public import SetModel.SetTheory.Levy
 /-!
 # End embeddings
 
-An end embedding of a model `W` in a model `U` is an isomorphism of `W` with a transitive class of `U`: it
-preserves and reflects membership, and its range contains the elements of its members. Bounded
-notions are absolute for it. The file proves this for the notions used in the library, each as an equation
-`e (F x) = F (e x)` or an equivalence, for operations defined by recursion on membership
-(`EndEmb.map_recV`), and for all bounded formulas (`EndEmb.realize_delta0`).
+An end embedding of a model `W` in a model `U` is an isomorphism of `W` with a transitive class of
+`U`: it preserves and reflects membership, and its range contains the elements of its members.
+Bounded notions are absolute for it. The file proves this for the notions used in the library, each
+as an equation `e (F x) = F (e x)` or an equivalence, for operations defined by recursion on
+membership (`EndEmb.map_recV`), and for all bounded formulas (`EndEmb.realize_delta0`).
 
 The embedding is `Full` when its range also contains the subsets of its members. Then the power set
 and the notions that quantify over functions between given sets are absolute as well: injections,
@@ -75,7 +75,8 @@ def comp {T : Type*} [L.Structure T] (e : EndEmb W U) (d : EndEmb T W) : EndEmb 
     e.comp d x = e (d x) := rfl
 
 /-- The identity. -/
-def id (W : Type u) [L.Structure W] : EndEmb W W := ⟨fun x => x, fun _ _ => Iff.rfl, fun _ _ h => h, fun _ u _ => ⟨u, rfl⟩⟩
+def id (W : Type u) [L.Structure W] : EndEmb W W :=
+  ⟨fun x => x, fun _ _ => Iff.rfl, fun _ _ h => h, fun _ u _ => ⟨u, rfl⟩⟩
 
 @[simp] theorem id_apply (x : W) : EndEmb.id W x = x := rfl
 
@@ -111,9 +112,10 @@ theorem realize_delta0 {n : ℕ} {φ : L.BoundedFormula Empty n} (hφ : IsDelta0
         fun j => e ((Fin.snoc c w : Fin (n + 1) → W) j) := fun w => by
       ext j; refine Fin.lastCases ?_ (fun j => ?_) j <;> simp
     rw [BoundedFormula.realize_all, BoundedFormula.realize_all]
-    simp only [BoundedFormula.realize_imp, realize_memF, Term.realize_var, Sum.elim_inr, Fin.snoc_last,
-      Fin.snoc_castSucc]
-    rw [e.forall_mem (P := fun u => φ.Realize Empty.elim (Fin.snoc (fun i => e (c i)) u : Fin (n + 1) → U))]
+    simp only [BoundedFormula.realize_imp, realize_memF, Term.realize_var, Sum.elim_inr,
+      Fin.snoc_last, Fin.snoc_castSucc]
+    rw [e.forall_mem (P := fun u =>
+      φ.Realize Empty.elim (Fin.snoc (fun i => e (c i)) u : Fin (n + 1) → U))]
     exact forall_congr' fun w => imp_congr_right fun _ => by rw [hs, ih]
 
 section Z
@@ -194,7 +196,8 @@ theorem map_sep {x : W} {P : W → Prop} {P' : U → Prop} (h : ∀ w, w ∈ x �
     obtain ⟨a, b, ha, hb, rfl⟩ := mem_prod.1 hw
     exact ⟨e a, e b, by simpa, by simpa, by simp⟩
 
-theorem opair_mem {r : W} {a b : U} : opair a b ∈ e r ↔ ∃ x y, opair x y ∈ r ∧ a = e x ∧ b = e y := by
+theorem opair_mem {r : W} {a b : U} :
+    opair a b ∈ e r ↔ ∃ x y, opair x y ∈ r ∧ a = e x ∧ b = e y := by
   constructor
   · intro h
     obtain ⟨w, hw, h1⟩ := e.mem_map.1 h
@@ -207,7 +210,8 @@ theorem opair_mem {r : W} {a b : U} : opair a b ∈ e r ↔ ∃ x y, opair x y �
     exact ⟨x, y, h1 ▸ hw, rfl, rfl⟩
   · rintro ⟨x, y, h, rfl, rfl⟩; rwa [← map_opair, e.mem_iff]
 
-theorem opair_eq {x : W} {a b : U} (h : e x = opair a b) : ∃ y z, x = opair y z ∧ a = e y ∧ b = e z := by
+theorem opair_eq {x : W} {a b : U} (h : e x = opair a b) :
+    ∃ y z, x = opair y z ∧ a = e y ∧ b = e z := by
   have h1 : opair a b ∈ e (upair x x) := by simp [h]
   obtain ⟨y, z, h2, rfl, rfl⟩ := e.opair_mem.1 h1
   exact ⟨y, z, (by simpa using h2 : opair y z = x).symm, rfl, rfl⟩
@@ -270,7 +274,8 @@ omit [IsZ W] [IsZ U] in
       rw [← map_succ, e.mem_iff]; exact succ_mem_omega hw⟩
   refine Subset.antisymm (fun u hu => ?_) fun u hu => mem_omega.1 hu _ h1
   by_contra hcon
-  obtain ⟨u', hu', hmin⟩ := exists_disjoint (x := e omega \ omega) (nonempty_iff.2 ⟨u, by simp [hu, hcon]⟩)
+  obtain ⟨u', hu', hmin⟩ :=
+    exists_disjoint (x := e omega \ omega) (nonempty_iff.2 ⟨u, by simp [hu, hcon]⟩)
   obtain ⟨h2, h3⟩ := mem_sdiff.1 hu'
   obtain ⟨k, hk, rfl⟩ := e.mem_map.1 h2
   have hc : k = ∅ ∨ ∃ j, j ∈ (omega : W) ∧ k = succ j :=
@@ -326,8 +331,8 @@ theorem map_bigU {x : W} {F : W → W} {F' : U → U} (h : ∀ w, w ∈ x → e 
   rw [bigU, map_sUnion, e.map_repl h, bigU]
 
 /-- Operations defined by recursion on membership from operations that correspond to each other. -/
-theorem map_recV {H : W → W → W} {H' : U → U → U} (h : ∀ x g, IsFn g x → e (H x g) = H' (e x) (e g)) (x : W)
-    (hH : DT fun c : Fin 2 → W => H (c 0) (c 1) := by prove_def)
+theorem map_recV {H : W → W → W} {H' : U → U → U} (h : ∀ x g, IsFn g x → e (H x g) = H' (e x) (e g))
+    (x : W) (hH : DT fun c : Fin 2 → W => H (c 0) (c 1) := by prove_def)
     (hH' : DT fun c : Fin 2 → U => H' (c 0) (c 1) := by prove_def) :
     e (recV H x) = recV H' (e x) := by
   obtain ⟨f, hf, hx⟩ := (recRel_iff hH).2 (rfl : recV H x = _)
@@ -343,16 +348,16 @@ theorem mem_Vs_iff {α x : W} (hα : IsOrd α) : e x ∈ Vs (e α) ↔ x ∈ Vs 
   rw [mem_Vs hα, mem_Vs (e.isOrd_iff.2 hα), ← e.map_rk, e.mem_iff]
 
 /-- Every finite set is the range of a function on a natural number. -/
-theorem _root_.SetModel.exists_fin_enum {V : Type*} [L.Structure V] [IsZF V] {X s : V} (h : s ∈ fins X) :
-    ∃ k, k ∈ (omega : V) ∧ ∃ f, IsFunc f k X ∧ ran f = s := by
+theorem _root_.SetModel.exists_fin_enum {V : Type*} [L.Structure V] [IsZF V] {X s : V}
+    (h : s ∈ fins X) : ∃ k, k ∈ (omega : V) ∧ ∃ f, IsFunc f k X ∧ ran f = s := by
   refine fins_induction (P := fun s => ∃ k, k ∈ (omega : V) ∧ ∃ f, IsFunc f k X ∧ ran f = s) ?_ ?_ h
   · refine ⟨∅, empty_mem_omega, ∅, ⟨fun z hz => (notMem_empty z hz).elim, fun z hz =>
       (notMem_empty z hz).elim⟩, ext fun z => ?_⟩
     simp
   · rintro s x - hx ⟨k, hk, f, hf, rfl⟩
     have hd : ∀ i, i ∈ k → i ≠ k := fun i hi h => mem_irrefl k (h ▸ hi)
-    refine ⟨succ k, succ_mem_omega hk, f ∪ upair (opair k x) (opair k x), ⟨fun p hp => ?_, fun i hi => ?_⟩,
-      ext fun z => ?_⟩
+    refine ⟨succ k, succ_mem_omega hk, f ∪ upair (opair k x) (opair k x),
+      ⟨fun p hp => ?_, fun i hi => ?_⟩, ext fun z => ?_⟩
     · rcases mem_union.1 hp with hp | hp
       · obtain ⟨a, b, ha, hb, rfl⟩ := mem_prod.1 (hf.1 p hp)
         exact opair_mem_prod.2 ⟨by simp [ha], hb⟩
@@ -379,16 +384,17 @@ theorem _root_.SetModel.exists_fin_enum {V : Type*} [L.Structure V] [IsZF V] {X 
         · exact ⟨k, .inr ⟨rfl, rfl⟩⟩
 
 /-- The range of a function on a natural number is finite. -/
-theorem _root_.SetModel.ran_mem_fins {V : Type*} [L.Structure V] [IsZF V] {X k f : V} (hk : k ∈ (omega : V))
-    (hf : IsFunc f k X) : ran f ∈ fins X := by
-  refine omega_induction (P := fun k => ∀ f, IsFunc f k X → ran f ∈ fins X) (by prove_def) (fun f hf => ?_)
-    (fun k _ ih f hf => ?_) hk f hf
+theorem _root_.SetModel.ran_mem_fins {V : Type*} [L.Structure V] [IsZF V] {X k f : V}
+    (hk : k ∈ (omega : V)) (hf : IsFunc f k X) : ran f ∈ fins X := by
+  refine omega_induction (P := fun k => ∀ f, IsFunc f k X → ran f ∈ fins X) (by prove_def)
+    (fun f hf => ?_) (fun k _ ih f hf => ?_) hk f hf
   · rw [show ran f = ∅ from eq_empty_iff.2 fun z hz => by
       obtain ⟨a, ha⟩ := mem_ran.1 hz
       exact notMem_empty a (opair_mem_prod.1 (hf.1 _ ha)).1]
     exact empty_mem_fins X
   · have hk : k ∈ succ k := by simp
-    have h1 : ∀ p, p ∈ sep f (fun p => ∃ i, i ∈ k ∧ ∃ y, p = opair i y) ↔ p ∈ f ∧ ∃ i, i ∈ k ∧ ∃ y, p = opair i y :=
+    have h1 : ∀ p, p ∈ sep f (fun p => ∃ i, i ∈ k ∧ ∃ y, p = opair i y) ↔
+        p ∈ f ∧ ∃ i, i ∈ k ∧ ∃ y, p = opair i y :=
       fun p => mem_sep
     have h2 := ih (sep f fun p => ∃ i, i ∈ k ∧ ∃ y, p = opair i y) ⟨fun p hp => by
       obtain ⟨h2, i, hi, y, rfl⟩ := (h1 p).1 hp
@@ -397,8 +403,8 @@ theorem _root_.SetModel.ran_mem_fins {V : Type*} [L.Structure V] [IsZF V] {X k f
         exact ⟨app f i, (h1 _).2 ⟨hf.opair_app_mem hi', i, hi, _, rfl⟩, fun b hb =>
           (hf.opair_mem_iff hi').1 ((h1 _).1 hb).1⟩⟩
     have h3 := insert_mem_fins h2 (hf.app_mem hk)
-    rwa [show ran (sep f fun p => ∃ i, i ∈ k ∧ ∃ y, p = opair i y) ∪ upair (app f k) (app f k) = ran f from
-      ext fun z => by
+    rwa [show ran (sep f fun p => ∃ i, i ∈ k ∧ ∃ y, p = opair i y) ∪ upair (app f k) (app f k) =
+      ran f from ext fun z => by
         rw [mem_union, mem_ran, mem_upair, or_self, mem_ran]
         constructor
         · rintro (⟨i, hi⟩ | rfl)
@@ -443,7 +449,8 @@ theorem Full.map_power (x : W) : e (power x) = power (e x) := e.eq_of fun u => b
     exact ⟨w, by simpa using h, rfl⟩
   · rintro ⟨w, hw, rfl⟩; simpa using hw
 
-theorem Full.exists_func {f : U} {x y : W} (h : IsFunc f (e x) (e y)) : ∃ w, IsFunc w x y ∧ f = e w := by
+theorem Full.exists_func {f : U} {x y : W} (h : IsFunc f (e x) (e y)) :
+    ∃ w, IsFunc w x y ∧ f = e w := by
   obtain ⟨w, rfl⟩ := he (prod x y) f (by simpa using h.1)
   exact ⟨w, by simpa using h, rfl⟩
 
@@ -490,16 +497,19 @@ theorem Full.isInacc_iff {κ : W} : IsInacc (e κ) ↔ IsInacc κ := by
   simp only [← he.map_power, he.sizeLt_iff]
 
 theorem Full.map_Pk (δ X : W) : e (Pk δ X) = Pk (e δ) (e X) := by
-  rw [Pk, e.map_sep (P := fun s => SizeLt s δ) (P' := fun s => SizeLt s (e δ)) fun w _ => he.sizeLt_iff,
-    he.map_power, Pk]
+  rw [Pk, e.map_sep (P := fun s => SizeLt s δ) (P' := fun s => SizeLt s (e δ)) fun w _ =>
+    he.sizeLt_iff, he.map_power, Pk]
 
-theorem Full.isNormalMeasure_iff {N δ X : W} : IsNormalMeasure (e N) (e δ) (e X) ↔ IsNormalMeasure N δ X := by
+theorem Full.isNormalMeasure_iff {N δ X : W} :
+    IsNormalMeasure (e N) (e δ) (e X) ↔ IsNormalMeasure N δ X := by
   have hsep : ∀ {P : W → Prop} {P' : U → Prop}, (DP fun c : Fin 1 → W => P (c 0)) →
       (DP fun c : Fin 1 → U => P' (c 0)) → (∀ s, s ∈ Pk δ X → (P' (e s) ↔ P s)) →
       (sep (Pk (e δ) (e X)) P' ∈ e N ↔ sep (Pk δ X) P ∈ N) := fun hP hP' h => by
     rw [← he.map_Pk, ← e.map_sep h hP hP', e.mem_iff]
-  rw [SetModel.isNormalMeasure_iff, SetModel.isNormalMeasure_iff, ← e.map_empty, e.mem_iff, e.forall_mem]
-  refine and_congr ?_ (and_congr_right fun _ => and_congr ?_ (and_congr ?_ (and_congr ?_ (and_congr ?_ ?_))))
+  rw [SetModel.isNormalMeasure_iff, SetModel.isNormalMeasure_iff, ← e.map_empty, e.mem_iff,
+    e.forall_mem]
+  refine and_congr ?_ (and_congr_right fun _ =>
+    and_congr ?_ (and_congr ?_ (and_congr ?_ (and_congr ?_ ?_))))
   · simp [← he.map_Pk]
   · constructor
     · intro h A B h1 h2 h3
@@ -516,8 +526,9 @@ theorem Full.isNormalMeasure_iff {N δ X : W} : IsNormalMeasure (e N) (e δ) (e 
       rw [← he.map_Pk] at h1
       obtain ⟨A, rfl⟩ := he _ _ h1
       simpa [← he.map_Pk, ← map_sdiff] using h A (by simpa using h1)
-  · have key : ∀ {α f : W}, IsFunc f α N → (sep (Pk (e δ) (e X)) (fun s => ∀ ξ, ξ ∈ e α → s ∈ app (e f) ξ) ∈ e N ↔
-        sep (Pk δ X) (fun s => ∀ ξ, ξ ∈ α → s ∈ app f ξ) ∈ N) := fun _ =>
+  · have key : ∀ {α f : W},
+        IsFunc f α N → (sep (Pk (e δ) (e X)) (fun s => ∀ ξ, ξ ∈ e α → s ∈ app (e f) ξ) ∈ e N ↔
+          sep (Pk δ X) (fun s => ∀ ξ, ξ ∈ α → s ∈ app f ξ) ∈ N) := fun _ =>
       hsep (by prove_def) (by prove_def) fun s _ => by rw [e.forall_mem]; simp [← map_app]
     constructor
     · intro h α f h1 h2
@@ -527,7 +538,8 @@ theorem Full.isNormalMeasure_iff {N δ X : W} : IsNormalMeasure (e N) (e δ) (e 
       obtain ⟨f, h2', rfl⟩ := he.exists_func h2
       exact (key h2').2 (h α f h1' h2')
   · rw [e.forall_mem]
-    exact forall_congr' fun x => imp_congr_right fun _ => hsep (by prove_def) (by prove_def) fun s _ => by simp
+    exact forall_congr' fun x =>
+      imp_congr_right fun _ => hsep (by prove_def) (by prove_def) fun s _ => by simp
   · have key : ∀ {f : W}, (sep (Pk (e δ) (e X)) (fun s => app (e f) s ∈ s) ∈ e N ↔
         sep (Pk δ X) (fun s => app f s ∈ s) ∈ N) := hsep (by prove_def) (by prove_def) fun s _ => by
       simp [← map_app]
@@ -542,7 +554,8 @@ theorem Full.isNormalMeasure_iff {N δ X : W} : IsNormalMeasure (e N) (e δ) (e 
       · obtain ⟨s, -, rfl⟩ := hs
         exact ⟨app f s, key'.1 (by rwa [map_app])⟩
       · refine ⟨N, key'.1 ?_⟩
-        have h3 : sep (Pk (e δ) (e X)) (fun s => app (e f) s = x) = ∅ := eq_empty_iff.2 fun s hs' => by
+        have h3 : sep (Pk (e δ) (e X)) (fun s => app (e f) s = x) = ∅ :=
+            eq_empty_iff.2 fun s hs' => by
           obtain ⟨h4, h5⟩ := (mem_sep (P := fun s => app (e f) s = x)).1 hs'
           rw [← he.map_Pk] at h4
           obtain ⟨s, h4', rfl⟩ := e.mem_map.1 h4

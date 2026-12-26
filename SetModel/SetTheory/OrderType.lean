@@ -20,8 +20,8 @@ variable {A a b : V} (hA : ∀ a, a ∈ A → IsOrd a)
 
 /-- The collapse of an ordinal along any set is an ordinal, not above it. -/
 theorem IsOrd.col (ha : IsOrd a) : IsOrd (SetModel.col A a) ∧ SetModel.col A a ⊆ a := by
-  refine mem_induction (P := fun a => IsOrd a → IsOrd (SetModel.col A a) ∧ SetModel.col A a ⊆ a) (by prove_def)
-    (fun a ih ha => ?_) a ha
+  refine mem_induction (P := fun a => IsOrd a → IsOrd (SetModel.col A a) ∧ SetModel.col A a ⊆ a)
+    (by prove_def) (fun a ih ha => ?_) a ha
   refine ⟨⟨fun y hy z hz => ?_, fun y hy => ?_⟩, fun y hy => ?_⟩
   · obtain ⟨b, hb, hbA, rfl⟩ := mem_col.1 hy
     obtain ⟨c, hc, hcA, rfl⟩ := mem_col.1 hz
@@ -52,10 +52,12 @@ theorem isOrd_otp : IsOrd (col A A) := by
 
 omit hA in
 /-- The collapse of an ordinal along a set `m` is the order type of the part of `m` below it. -/
-theorem IsOrd.col_eq_otp {m : V} (ha : IsOrd a) : SetModel.col m a = SetModel.col (m ∩ a) (m ∩ a) := ext fun z => by
+theorem IsOrd.col_eq_otp {m : V} (ha : IsOrd a) : SetModel.col m a = SetModel.col (m ∩ a) (m ∩ a) :=
+  ext fun z => by
   have h1 : ∀ b, b ∈ a → b ∈ m → SetModel.col m b = SetModel.col (m ∩ a) b := fun b hb hbm =>
-    col_congr (T := a) (fun y hy _ z hz _ => ha.trans hz hy) (fun z hz => by rw [mem_inter]; exact ⟨fun h => ⟨h, hz⟩,
-      fun h => h.1⟩) (fun y hy _ z hz _ => ha.trans hz hy) hb hbm
+    col_congr (T := a) (fun y hy _ z hz _ => ha.trans hz hy)
+      (fun z hz => by rw [mem_inter]; exact ⟨fun h => ⟨h, hz⟩, fun h => h.1⟩)
+      (fun y hy _ z hz _ => ha.trans hz hy) hb hbm
   rw [mem_col, mem_col]
   constructor
   · rintro ⟨b, hb, hbm, rfl⟩

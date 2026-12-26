@@ -6,9 +6,9 @@ public import SetModel.SetTheory.Choice
 /-!
 # ZF and ZFC in a generic extension
 
-A generic extension of a model of ZF is a model of ZF, and a generic extension of a model of ZFC is a model of ZFC.
-Replacement follows from collection in the ground model, and choice from an enumeration, by an ordinal of the ground model,
-of a set of names.
+A generic extension of a model of ZF is a model of ZF, and a generic extension of a model of ZFC is
+a model of ZFC. Replacement follows from collection in the ground model, and choice from an
+enumeration, by an ordinal of the ground model, of a set of names.
 -/
 
 @[expose] public section
@@ -96,8 +96,9 @@ section ZF
 
 variable [IsZF V] {ℙ : ForcingNotion V} (G : Generic ℙ)
 
-theorem replacement_axiom (F : G.Ext → G.Ext → Prop) (hF : DP fun c : Fin 2 → G.Ext => F (c 0) (c 1))
-    (x : G.Ext) (hfun : ∀ w, w ∈ x → ∀ y z, F w y → F w z → y = z) :
+theorem replacement_axiom (F : G.Ext → G.Ext → Prop)
+    (hF : DP fun c : Fin 2 → G.Ext => F (c 0) (c 1)) (x : G.Ext)
+    (hfun : ∀ w, w ∈ x → ∀ y z, F w y → F w z → y = z) :
     ∃ b : G.Ext, ∀ y, y ∈ b ↔ ∃ w, w ∈ x ∧ F w y := by
   have hF' : ∀ {n : ℕ} {f g : (Fin n → G.Ext) → G.Ext}, DT f → DT g → DP fun c => F (f c) (g c) :=
     fun hf hg => DP.comp₂ hF hf hg

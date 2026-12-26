@@ -182,8 +182,9 @@ theorem realize_iff {n : ℕ} (φ : L.BoundedFormula Empty n) (v : Fin n → V) 
       ext i; refine Fin.lastCases ?_ (fun i => ?_) i <;> simp
     rw [BoundedFormula.realize_all, G.val_surjective.forall]
     simp only [hsnoc, ih]
-    have hdef : ∀ {m : ℕ} {f g : (Fin m → V) → V}, DT f → DT g → ∀ χ : L.BoundedFormula Empty (k + 1),
-        DP fun c => Forces ℙ.P ℙ.R χ (f c) (Fin.snoc v (g c)) := by
+    have hdef : ∀ {m : ℕ} {f g : (Fin m → V) → V},
+        DT f → DT g → ∀ χ : L.BoundedFormula Empty (k + 1),
+          DP fun c => Forces ℙ.P ℙ.R χ (f c) (Fin.snoc v (g c)) := by
       intro m f g hf hg χ
       refine (DP.forces χ (.const _) (.const _) hf
         (v := Fin.snoc (α := fun _ => (Fin m → V) → V) (fun i _ => v i) g) ?_).congr fun c =>
@@ -252,22 +253,22 @@ theorem exists_generic [Countable V] (ℙ : ForcingNotion V) {p : V} (hp : p ∈
   have hnext : ∀ n q, Le ℙ.P ℙ.R (next n q) q := fun n q => by
     by_cases h : ∃ d, d ∈ e n ∧ Le ℙ.P ℙ.R d q
     · simpa [next, h] using h.choose_spec.2
-    · simpa [next, h] using hℙ.refl q.2
+    · simpa [next, h] using hℙ.refl q.property
   let s : ℕ → {q // q ∈ ℙ.P} := fun n => Nat.rec ⟨p, hp⟩ next n
   have hs : ∀ n, s (n + 1) = next n (s n) := fun n => rfl
-  have hanti : ∀ m n, m ≤ n → Le ℙ.P ℙ.R (s n).1 (s m).1 := fun m n h => by
+  have hanti : ∀ m n, m ≤ n → Le ℙ.P ℙ.R (s n).val (s m).val := fun m n h => by
     induction n, h using Nat.le_induction with
-    | base => exact hℙ.refl (s m).2
+    | base => exact hℙ.refl (s m).property
     | succ n _ ih => exact hℙ.trans (hs n ▸ hnext n (s n)) ih
-  refine ⟨⟨{q | ∃ n, Le ℙ.P ℙ.R (s n).1 q}, fun ⟨n, h⟩ => h.2.1,
+  refine ⟨⟨{q | ∃ n, Le ℙ.P ℙ.R (s n).val q}, fun ⟨n, h⟩ => h.2.1,
     fun ⟨n, h⟩ h' => ⟨n, hℙ.trans h h'⟩, ?_, fun D hD => ?_⟩, 0, hℙ.refl hp⟩
   · rintro q r ⟨m, hm⟩ ⟨n, hn⟩
-    exact ⟨(s (max m n)).1, ⟨max m n, hℙ.refl (s (max m n)).2⟩,
+    exact ⟨(s (max m n)).val, ⟨max m n, hℙ.refl (s (max m n)).property⟩,
       hℙ.trans (hanti m (max m n) (le_max_left m n)) hm,
       hℙ.trans (hanti n (max m n) (le_max_right m n)) hn⟩
   · obtain ⟨n, rfl⟩ := he D
-    have h : ∃ d, d ∈ e n ∧ Le ℙ.P ℙ.R d (s n).1 := hD _ (s n).2
-    have h' : (s (n + 1)).1 = h.choose := by simp [hs, next, h]
-    exact ⟨s (n + 1), h' ▸ h.choose_spec.1, n + 1, hℙ.refl (s (n + 1)).2⟩
+    have h : ∃ d, d ∈ e n ∧ Le ℙ.P ℙ.R d (s n).val := hD _ (s n).property
+    have h' : (s (n + 1)).val = h.choose := by simp [hs, next, h]
+    exact ⟨s (n + 1), h' ▸ h.choose_spec.1, n + 1, hℙ.refl (s (n + 1)).property⟩
 
 end SetModel

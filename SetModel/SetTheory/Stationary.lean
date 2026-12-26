@@ -8,8 +8,8 @@ public import SetModel.Ultrapower.Los
 
 * `fins X` is the set of finite subsets of `X`: the least family that contains `∅` and is closed
   under adding an element of `X`.
-* `IsStat a`: the set `a` is stationary in the power set of `⋃ a`: for every function `F` from finite
-  subsets of `⋃ a` to finite subsets of `⋃ a`, some `x ∈ a` is closed under `F`.
+* `IsStat a`: the set `a` is stationary in the power set of `⋃ a`: for every function `F` from
+  finite subsets of `⋃ a` to finite subsets of `⋃ a`, some `x ∈ a` is closed under `F`.
 -/
 
 @[expose] public section
@@ -149,7 +149,8 @@ theorem exists_avoid {a : V} {E : V → Prop} (hE : DP fun c : Fin 1 → V => E 
     · refine hcl ∅ (empty_mem_fins x) z ?_
       rw [app_lam (empty_mem_fins _)]; simp
 
-/-- If `a` is stationary and is split in two parts, one of them is stationary with the same union. -/
+/-- If `a` is stationary and is split in two parts, one of them is stationary with the same union.
+-/
 theorem IsStat.split {a : V} (h : IsStat a) {D : V → Prop}
     (hD : DP fun c : Fin 1 → V => D (c 0) := by prove_def) :
     (IsStat (sep a D) ∧ sUnion (sep a D) = sUnion a) ∨

@@ -6,8 +6,8 @@ public import SetModel.SetTheory.Recursion
 # Ordinals, ranks and the cumulative hierarchy of a model
 
 An ordinal is a transitive set of transitive sets. The file proves that the ordinals are linearly
-ordered by membership, defines the rank `rk x` and the levels `Vs α` of the cumulative hierarchy in a
-model of ZF, and derives the collection schema (`exists_collection`).
+ordered by membership, defines the rank `rk x` and the levels `Vs α` of the cumulative hierarchy in
+a model of ZF, and derives the collection schema (`exists_collection`).
 -/
 
 @[expose] public section
@@ -115,13 +115,14 @@ theorem IsOrd.subset_iff {α β : V} (hα : IsOrd α) (hβ : IsOrd β) : α ⊆ 
     · exact hβ.1 α h
     · exact Subset.refl _
 
-theorem IsOrd.mem_of_subset_of_mem {α β γ : V} (hα : IsOrd α) (hγ : IsOrd γ) (h : α ⊆ β) (hβ : β ∈ γ) :
-    α ∈ γ := by
+theorem IsOrd.mem_of_subset_of_mem {α β γ : V} (hα : IsOrd α) (hγ : IsOrd γ) (h : α ⊆ β)
+    (hβ : β ∈ γ) : α ∈ γ := by
   rcases (hα.subset_iff (hγ.mem hβ)).1 h with h | rfl
   · exact hγ.trans h hβ
   · exact hβ
 
-theorem IsOrd.mem_succ_iff {α β : V} (hα : IsOrd α) (hβ : IsOrd β) : α ∈ SetModel.succ β ↔ α ⊆ β := by
+theorem IsOrd.mem_succ_iff {α β : V} (hα : IsOrd α) (hβ : IsOrd β) :
+    α ∈ SetModel.succ β ↔ α ⊆ β := by
   rw [mem_succ, hα.subset_iff hβ]
 
 theorem IsOrd.not_mem_iff {α β : V} (hα : IsOrd α) (hβ : IsOrd β) : α ∉ β ↔ β ⊆ α :=

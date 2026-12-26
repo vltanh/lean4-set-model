@@ -6,8 +6,8 @@ public import SetModel.SetTheory.Collapse
 /-!
 # Classes as structures
 
-A class `N` of a model `V` is a structure for the language of set theory (`classSub N`). If the class is transitive, its inclusion is
-an end embedding (`classEmb`).
+A class `N` of a model `V` is a structure for the language of set theory (`classSub N`). If the
+class is transitive, its inclusion is an end embedding (`classEmb`).
 -/
 
 @[expose] public section
@@ -30,7 +30,7 @@ def classEmb {N : V → Prop} (h : ∀ x y, N x → y ∈ x → N y) : EndEmb (c
   toFun x := x
   mem_iff' _ _ := SetModel.coe_mem_coe
   inj := Subtype.val_injective
-  exists_eq' x u hu := ⟨⟨u, h x u x.2 hu⟩, rfl⟩
+  exists_eq' x u hu := ⟨⟨u, h x u x.property hu⟩, rfl⟩
 
 @[simp] theorem classEmb_apply {N : V → Prop} (h : ∀ x y, N x → y ∈ x → N y) (x : classSub N) :
     classEmb h x = x := rfl

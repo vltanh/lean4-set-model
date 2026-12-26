@@ -23,7 +23,8 @@ variable {V : Type u} [L.Structure V]
 /-- The name given to a term by the names of its variables. -/
 def tv {n : ℕ} (t : L.Term (Empty ⊕ Fin n)) (v : Fin n → V) : V := t.realize (Sum.elim Empty.elim v)
 
-@[simp] theorem tv_var {n : ℕ} (i : Fin n) (v : Fin n → V) : tv (Term.var (Sum.inr i)) v = v i := rfl
+@[simp] theorem tv_var {n : ℕ} (i : Fin n) (v : Fin n → V) : tv (Term.var (Sum.inr i)) v = v i :=
+  rfl
 
 theorem DT.tv {m n : ℕ} {v : Fin n → (Fin m → V) → V} (hv : ∀ i, DT (v i))
     (t : L.Term (Empty ⊕ Fin n)) : DT fun c => SetModel.tv t fun i => v i c := by

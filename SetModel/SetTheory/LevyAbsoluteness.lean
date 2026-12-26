@@ -5,8 +5,9 @@ public import SetModel.SetTheory.EndEmbedding
 /-!
 # `Σ₁` and `Π₂` formulas in transitive classes
 
-`Σ₁` formulas are preserved by end embeddings (`EndEmb.realize_sigma1`). A `Π₂` formula is equivalent, in all structures, to
-the universal closure of a `Σ₁` formula in some of its variables (`IsPi2.exists_sigma1`).
+`Σ₁` formulas are preserved by end embeddings (`EndEmb.realize_sigma1`). A `Π₂` formula is
+equivalent, in all structures, to the universal closure of a `Σ₁` formula in some of its variables
+(`IsPi2.exists_sigma1`).
 -/
 
 @[expose] public section
@@ -18,8 +19,8 @@ namespace SetModel
 universe u v
 
 /-- `Σ₁` formulas are preserved by end embeddings. -/
-theorem EndEmb.realize_sigma1 {W : Type u} {U : Type v} [L.Structure W] [L.Structure U] (e : EndEmb W U) {n : ℕ}
-    {φ : L.BoundedFormula Empty n} (hφ : IsSigma1 φ) :
+theorem EndEmb.realize_sigma1 {W : Type u} {U : Type v} [L.Structure W] [L.Structure U]
+    (e : EndEmb W U) {n : ℕ} {φ : L.BoundedFormula Empty n} (hφ : IsSigma1 φ) :
     ∀ c : Fin n → W, φ.Realize Empty.elim c → φ.Realize Empty.elim fun i => e (c i) := by
   induction hφ with
   | delta0 h => exact fun c => (e.realize_delta0 h c).2

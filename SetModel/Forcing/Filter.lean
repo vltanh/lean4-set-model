@@ -5,8 +5,9 @@ public import SetModel.Forcing.Evaluate
 /-!
 # The generic filter as an element of the extension
 
-`G.gen` is the generic filter, as an element of the generic extension; `genN P` is its canonical name. More generally, for a
-set `τ` of pairs of `V`, the set of the `x` with `⟨x, p⟩ ∈ τ` for some `p ∈ G` is in the extension (`Generic.sel`).
+`G.gen` is the generic filter, as an element of the generic extension; `genN P` is its canonical
+name. More generally, for a set `τ` of pairs of `V`, the set of the `x` with `⟨x, p⟩ ∈ τ` for some
+`p ∈ G` is in the extension (`Generic.sel`).
 -/
 
 @[expose] public section
@@ -37,7 +38,8 @@ variable {ℙ : ForcingNotion V} (G : Generic ℙ)
 /-- The set of the `x` with `⟨x, p⟩ ∈ τ` for some `p ∈ G`. -/
 noncomputable def sel (τ : V) : G.Ext := G.val (selN τ)
 
-theorem mem_sel {τ : V} {y : G.Ext} : y ∈ G.sel τ ↔ ∃ x p, opair x p ∈ τ ∧ p ∈ G ∧ y = G.val (chk x) := by
+theorem mem_sel {τ : V} {y : G.Ext} :
+    y ∈ G.sel τ ↔ ∃ x p, opair x p ∈ τ ∧ p ∈ G ∧ y = G.val (chk x) := by
   rw [sel, selN, G.mem_val]
   constructor
   · rintro ⟨c, s, h, hs, rfl⟩
@@ -48,7 +50,8 @@ theorem mem_sel {τ : V} {y : G.Ext} : y ∈ G.sel τ ↔ ∃ x p, opair x p ∈
     rw [psnd_opair] at hs
     exact ⟨a, b, hz, hs, by rw [pfst_opair]⟩
   · rintro ⟨x, p, h, hp, rfl⟩
-    exact ⟨chk x, p, NE_nm.2 ⟨G.mem_P hp, (mem_repl).2 ⟨_, (mem_sep).2 ⟨h, x, p, rfl⟩, by simp⟩⟩, hp, rfl⟩
+    exact ⟨chk x, p, NE_nm.2 ⟨G.mem_P hp, (mem_repl).2 ⟨_, (mem_sep).2 ⟨h, x, p, rfl⟩, by simp⟩⟩,
+      hp, rfl⟩
 
 /-- The generic filter, as an element of the extension. -/
 noncomputable def gen : G.Ext := G.val (genN ℙ.P)

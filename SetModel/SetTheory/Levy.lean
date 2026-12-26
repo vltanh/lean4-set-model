@@ -5,9 +5,10 @@ public import SetModel.SetTheory.Axioms
 /-!
 # The Lévy hierarchy up to the second level
 
-`IsDelta0`, `IsSigma1`, `IsPi1`, `IsPi2` and `IsSigma2` are classes of formulas of the language of set theory: bounded
-formulas; a block of existential, or of universal, quantifiers before a bounded formula; a block of universal quantifiers
-before a `Σ₁` formula; and a block of existential quantifiers before a `Π₁` formula.
+`IsDelta0`, `IsSigma1`, `IsPi1`, `IsPi2` and `IsSigma2` are classes of formulas of the language of
+set theory: bounded formulas; a block of existential, or of universal, quantifiers before a bounded
+formula; a block of universal quantifiers before a `Σ₁` formula; and a block of existential
+quantifiers before a `Π₁` formula.
 -/
 
 @[expose] public section

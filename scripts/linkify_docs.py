@@ -39,7 +39,7 @@ from pathlib import Path
 
 # ---- configuration -------------------------------------------------------------------------
 # The Markdown documents to process.
-DOCS = ['README.md']
+DOCS = ['README.md', 'docs/REFERENCES.md']
 # Namespaces in which the documents name declarations without their prefix.
 NAMESPACES = ['SetModel']
 # The namespaces of the documents in each top-level directory, tried before `NAMESPACES`.

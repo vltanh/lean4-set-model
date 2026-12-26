@@ -6,24 +6,32 @@ public import SetModel.Forcing.Extension
 /-!
 # The Vopěnka algebra of the reals of a degree
 
-Let `R` be a set of reals that is ordinal definable from `P`. The nonempty subsets of `R` that are ordinal definable from `P`, ordered by inclusion, are a forcing notion. They are listed by an
-ordinal in the order of their definitions, and the order on the ordinal belongs to the model `HM P` of the sets that are hereditarily ordinal definable from `P`. Every element of `R` gives a
-filter that is generic over `HM P`, and the element can be computed from the filter.
+Let `R` be a set of reals that is ordinal definable from `P`. The nonempty subsets of `R` that are
+ordinal definable from `P`, ordered by inclusion, are a forcing notion. They are listed by an
+ordinal in the order of their definitions, and the order on the ordinal belongs to the model `HM P`
+of the sets that are hereditarily ordinal definable from `P`. Every element of `R` gives a filter
+that is generic over `HM P`, and the element can be computed from the filter.
 
-* `enI P S`, `enN P S`: the enumeration without repetitions of a set `S` of sets that are ordinal definable from `P`, and its length. Both are uniformly definable.
-* `voN P R`, `voR P R`: the ordinal and the order of the forcing notion, `voI P R ξ` the set of reals with the index `ξ`, `voE P R` the relation of the sets `{y ∈ R : y(n) = m}`. All three
-  sets belong to `HM P` (`HD.voN`, `HD.voR`, `HD.voE`). `voF hR h0` is the forcing notion in `HM P`.
-* `voG P R z`: the filter of the real `z`. It meets every dense set that is ordinal definable from `P` (`voG_meets`), so it is generic over `HM P` (`voGen`), and `mem_voG_iff` computes the
-  digits of `z` from it.
+* `enI P S`, `enN P S`: the enumeration without repetitions of a set `S` of sets that are ordinal
+  definable from `P`, and its length. Both are uniformly definable.
+* `voN P R`, `voR P R`: the ordinal and the order of the forcing notion, `voI P R ξ` the set of
+  reals with the index `ξ`, `voE P R` the relation of the sets `{y ∈ R : y(n) = m}`. All three sets
+  belong to `HM P` (`HD.voN`, `HD.voR`, `HD.voE`). `voF hR h0` is the forcing notion in `HM P`.
+* `voG P R z`: the filter of the real `z`. It meets every dense set that is ordinal definable from
+  `P` (`voG_meets`), so it is generic over `HM P` (`voGen`), and `mem_voG_iff` computes the digits
+  of `z` from it.
 * `AD.voN_mem_omega1`: under AD the forcing notion is countable, if `R` is.
-* For a finite sequence `p` of `Y`-degrees and an entry `d` of `p`, the set `Rd Y d` of the reals of `H_d` is ordinal definable from `opair Y p` (`isOD_Rd_app`). So every real of `H_d` is generic
+* For a finite sequence `p` of `Y`-degrees and an entry `d` of `p`, the set `Rd Y d` of the reals of
+  `H_d` is ordinal definable from `opair Y p` (`isOD_Rd_app`). So every real of `H_d` is generic
   over the model `K_p`, for a forcing notion on a countable ordinal.
 
-No completeness of the forcing notion is used. Subsets of the countable set `Rd Y d` replace sets of reals, so the forcing notion is countable in the universe.
+No completeness of the forcing notion is used. Subsets of the countable set `Rd Y d` replace sets of
+reals, so the forcing notion is countable in the universe.
 
 ## References
 
-* P. Koellner, W. H. Woodin, *Large cardinals from determinacy*, Handbook of Set Theory (2010), Section 7, Theorem 7.8.
+* P. Koellner, W. H. Woodin, *Large cardinals from determinacy*, Handbook of Set Theory (2010),
+  Section 7, Theorem 7.8.
 * P. Vopěnka, P. Hájek, *The theory of semisets*, North-Holland (1972).
 -/
 
@@ -41,21 +49,26 @@ section Enum
 
 variable {P S ξ η z : V}
 
-/-- The element with the index `ξ` of the enumeration of `S` in the order of the definitions from `P`. -/
+/-- The element with the index `ξ` of the enumeration of `S` in the order of the definitions from
+`P`. -/
 noncomputable def enI (P S ξ : V) : V := recV (fun _ g => pick P fun z => z ∈ S ∧ z ∉ ran g) ξ
 
-@[defn] protected theorem DT.enI {f g h : (Fin n → V) → V} (hf : DT f) (hg : DT g) (hh : DT h) : DT fun c => enI (f c) (g c) (h c) := by
+@[defn] protected theorem DT.enI {f g h : (Fin n → V) → V} (hf : DT f) (hg : DT g) (hh : DT h) :
+    DT fun c => enI (f c) (g c) (h c) := by
   unfold SetModel.enI; prove_def
 
-@[defnu] protected theorem UT.enI {f g h : ∀ A : ZModel.{u}, (Fin n → A) → A} (hf : UT f) (hg : UT g) (hh : UT h) : UT fun A c => enI (f A c) (g A c) (h A c) := by
+@[defnu] protected theorem UT.enI {f g h : ∀ A : ZModel.{u}, (Fin n → A) → A} (hf : UT f)
+    (hg : UT g) (hh : UT h) : UT fun A c => enI (f A c) (g A c) (h A c) := by
   unfold SetModel.enI; prove_up
 
 /-- The length of the enumeration of `S` in the order of the definitions from `P`. -/
 noncomputable def enN (P S : V) : V := lst fun α => ∀ z, z ∈ S → ∃ ξ, ξ ∈ α ∧ enI P S ξ = z
 
-@[defn] protected theorem DT.enN {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) : DT fun c => enN (f c) (g c) := by unfold SetModel.enN; prove_def
+@[defn] protected theorem DT.enN {f g : (Fin n → V) → V} (hf : DT f) (hg : DT g) :
+    DT fun c => enN (f c) (g c) := by unfold SetModel.enN; prove_def
 
-@[defnu] protected theorem UT.enN {f g : ∀ A : ZModel.{u}, (Fin n → A) → A} (hf : UT f) (hg : UT g) : UT fun A c => enN (f A c) (g A c) := by
+@[defnu] protected theorem UT.enN {f g : ∀ A : ZModel.{u}, (Fin n → A) → A} (hf : UT f)
+    (hg : UT g) : UT fun A c => enN (f A c) (g A c) := by
   unfold SetModel.enN; prove_up
 
 theorem enI_eq (P S ξ : V) : enI P S ξ = pick P fun z => z ∈ S ∧ ∀ η, η ∈ ξ → enI P S η ≠ z := by
@@ -79,20 +92,25 @@ variable (hS : ∀ z, z ∈ S → IsOD P z)
 include hS
 
 /-- An index at which some element is not listed before gives a new element. -/
-theorem enI_spec (h : ∃ z, z ∈ S ∧ ∀ η, η ∈ ξ → enI P S η ≠ z) : enI P S ξ ∈ S ∧ ∀ η, η ∈ ξ → enI P S η ≠ enI P S ξ := by
+theorem enI_spec (h : ∃ z, z ∈ S ∧ ∀ η, η ∈ ξ → enI P S η ≠ z) :
+    enI P S ξ ∈ S ∧ ∀ η, η ∈ ξ → enI P S η ≠ enI P S ξ := by
   obtain ⟨z, hz, h⟩ := h
-  have h1 := (pick_spec (P := P) (𝒜 := fun z => z ∈ S ∧ ∀ η, η ∈ ξ → enI P S η ≠ z) ⟨z, hS z hz, hz, h⟩).1
+  have h1 := (pick_spec (P := P) (𝒜 := fun z => z ∈ S ∧ ∀ η, η ∈ ξ → enI P S η ≠ z)
+    ⟨z, hS z hz, hz, h⟩).1
   rwa [← enI_eq] at h1
 
-theorem enN_spec : (∀ z, z ∈ S → ∃ ξ, ξ ∈ enN P S ∧ enI P S ξ = z) ∧ ∀ α, α ∈ enN P S → ∃ z, z ∈ S ∧ ∀ ξ, ξ ∈ α → enI P S ξ ≠ z := by
-  obtain ⟨α, f, hα, hf, hr, -, h1⟩ := exists_enum_of_pick S (G := fun x => pick P fun z => z ∈ x) fun x hx h0 => by
+theorem enN_spec : (∀ z, z ∈ S → ∃ ξ, ξ ∈ enN P S ∧ enI P S ξ = z) ∧
+    ∀ α, α ∈ enN P S → ∃ z, z ∈ S ∧ ∀ ξ, ξ ∈ α → enI P S ξ ≠ z := by
+  obtain ⟨α, f, hα, hf, hr, -, h1⟩ :=
+      exists_enum_of_pick S (G := fun x => pick P fun z => z ∈ x) fun x hx h0 => by
     obtain ⟨y, hy⟩ := nonempty_iff.1 h0
     exact (pick_spec (P := P) (𝒜 := fun z => z ∈ x) ⟨y, hS y (hx y hy), hy⟩).1
   have h2 : ∀ β, β ∈ α → enI P S β = app f β := by
     by_contra h3
     push Not at h3
     obtain ⟨β, hβ, h3⟩ := h3
-    obtain ⟨β, -, ⟨hβ, h3⟩, h4⟩ := (hα.mem hβ).exists_least (P := fun β => β ∈ α ∧ enI P S β ≠ app f β) ⟨hβ, h3⟩
+    obtain ⟨β, -, ⟨hβ, h3⟩, h4⟩ :=
+      (hα.mem hβ).exists_least (P := fun β => β ∈ α ∧ enI P S β ≠ app f β) ⟨hβ, h3⟩
     refine h3 ?_
     rw [enI_eq, (h1 β hβ).1]
     refine congrArg (pick P) (funext fun z => propext ?_)
@@ -123,7 +141,8 @@ theorem enI_inj (hξ : ξ ∈ enN P S) (hη : η ∈ enN P S) (h : enI P S ξ = 
   · exact h1
   · exact ((enI_spec hS ((enN_spec hS).2 ξ hξ)).2 η h1 h.symm).elim
 
-theorem enN_leC : enN P S ≼ᶜ S := leC_of (F := enI P S) (fun _ h => enI_mem hS h) fun _ _ h h' => enI_inj hS h h'
+theorem enN_leC : enN P S ≼ᶜ S :=
+  leC_of (F := enI P S) (fun _ h => enI_mem hS h) fun _ _ h h' => enI_inj hS h h'
 
 end Enum
 
@@ -143,10 +162,13 @@ noncomputable def voN (P R : V) : V := enN P (voS P R)
 noncomputable def voI (P R ξ : V) : V := enI P (voS P R) ξ
 
 /-- The order: the inclusion of the sets of reals. -/
-noncomputable def voR (P R : V) : V := sep (prod (voN P R) (voN P R)) fun w => voI P R (pfst w) ⊆ voI P R (psnd w)
+noncomputable def voR (P R : V) : V :=
+  sep (prod (voN P R) (voN P R)) fun w => voI P R (pfst w) ⊆ voI P R (psnd w)
 
 /-- The set of the `⟨⟨k, m⟩, ξ⟩` such that `ξ` is the index of the set `{y ∈ R : y(k) = m}`. -/
-noncomputable def voE (P R : V) : V := sep (prod (prod omega omega) (voN P R)) fun w => voI P R (psnd w) = sep R fun y => app y (pfst (pfst w)) = psnd (pfst w)
+noncomputable def voE (P R : V) : V :=
+  sep (prod (prod omega omega) (voN P R)) fun w =>
+    voI P R (psnd w) = sep R fun y => app y (pfst (pfst w)) = psnd (pfst w)
 
 /-- The filter of the real `z`: the indices of the sets that contain `z`. -/
 noncomputable def voG (P R z : V) : V := sep (voN P R) fun ξ => z ∈ voI P R ξ
@@ -155,29 +177,41 @@ section Def
 
 variable {f g h : (Fin n → V) → V} {f' g' h' : ∀ A : ZModel.{u}, (Fin n → A) → A}
 
-@[defn] protected theorem DT.voS (hf : DT f) (hg : DT g) : DT fun c => voS (f c) (g c) := by unfold SetModel.voS; prove_def
+@[defn] protected theorem DT.voS (hf : DT f) (hg : DT g) : DT fun c => voS (f c) (g c) := by
+  unfold SetModel.voS; prove_def
 
-@[defnu] protected theorem UT.voS (hf : UT f') (hg : UT g') : UT fun A c => voS (f' A c) (g' A c) := by unfold SetModel.voS; prove_up
+@[defnu] protected theorem UT.voS (hf : UT f') (hg : UT g') :
+    UT fun A c => voS (f' A c) (g' A c) := by unfold SetModel.voS; prove_up
 
-@[defn] protected theorem DT.voN (hf : DT f) (hg : DT g) : DT fun c => voN (f c) (g c) := by unfold SetModel.voN; prove_def
+@[defn] protected theorem DT.voN (hf : DT f) (hg : DT g) : DT fun c => voN (f c) (g c) := by
+  unfold SetModel.voN; prove_def
 
-@[defnu] protected theorem UT.voN (hf : UT f') (hg : UT g') : UT fun A c => voN (f' A c) (g' A c) := by unfold SetModel.voN; prove_up
+@[defnu] protected theorem UT.voN (hf : UT f') (hg : UT g') :
+    UT fun A c => voN (f' A c) (g' A c) := by unfold SetModel.voN; prove_up
 
-@[defn] protected theorem DT.voI (hf : DT f) (hg : DT g) (hh : DT h) : DT fun c => voI (f c) (g c) (h c) := by unfold SetModel.voI; prove_def
+@[defn] protected theorem DT.voI (hf : DT f) (hg : DT g) (hh : DT h) :
+    DT fun c => voI (f c) (g c) (h c) := by unfold SetModel.voI; prove_def
 
-@[defnu] protected theorem UT.voI (hf : UT f') (hg : UT g') (hh : UT h') : UT fun A c => voI (f' A c) (g' A c) (h' A c) := by unfold SetModel.voI; prove_up
+@[defnu] protected theorem UT.voI (hf : UT f') (hg : UT g') (hh : UT h') :
+    UT fun A c => voI (f' A c) (g' A c) (h' A c) := by unfold SetModel.voI; prove_up
 
-@[defn] protected theorem DT.voR (hf : DT f) (hg : DT g) : DT fun c => voR (f c) (g c) := by unfold SetModel.voR; prove_def
+@[defn] protected theorem DT.voR (hf : DT f) (hg : DT g) : DT fun c => voR (f c) (g c) := by
+  unfold SetModel.voR; prove_def
 
-@[defnu] protected theorem UT.voR (hf : UT f') (hg : UT g') : UT fun A c => voR (f' A c) (g' A c) := by unfold SetModel.voR; prove_up
+@[defnu] protected theorem UT.voR (hf : UT f') (hg : UT g') :
+    UT fun A c => voR (f' A c) (g' A c) := by unfold SetModel.voR; prove_up
 
-@[defn] protected theorem DT.voE (hf : DT f) (hg : DT g) : DT fun c => voE (f c) (g c) := by unfold SetModel.voE; prove_def
+@[defn] protected theorem DT.voE (hf : DT f) (hg : DT g) : DT fun c => voE (f c) (g c) := by
+  unfold SetModel.voE; prove_def
 
-@[defnu] protected theorem UT.voE (hf : UT f') (hg : UT g') : UT fun A c => voE (f' A c) (g' A c) := by unfold SetModel.voE; prove_up
+@[defnu] protected theorem UT.voE (hf : UT f') (hg : UT g') :
+    UT fun A c => voE (f' A c) (g' A c) := by unfold SetModel.voE; prove_up
 
-@[defn] protected theorem DT.voG (hf : DT f) (hg : DT g) (hh : DT h) : DT fun c => voG (f c) (g c) (h c) := by unfold SetModel.voG; prove_def
+@[defn] protected theorem DT.voG (hf : DT f) (hg : DT g) (hh : DT h) :
+    DT fun c => voG (f c) (g c) (h c) := by unfold SetModel.voG; prove_def
 
-@[defnu] protected theorem UT.voG (hf : UT f') (hg : UT g') (hh : UT h') : UT fun A c => voG (f' A c) (g' A c) (h' A c) := by unfold SetModel.voG; prove_up
+@[defnu] protected theorem UT.voG (hf : UT f') (hg : UT g') (hh : UT h') :
+    UT fun A c => voG (f' A c) (g' A c) (h' A c) := by unfold SetModel.voG; prove_up
 
 end Def
 
@@ -187,18 +221,23 @@ theorem isOD_of_mem_voS (P R : V) : ∀ A, A ∈ voS P R → IsOD P A := fun _ h
 
 theorem isOrd_voN (P R : V) : IsOrd (voN P R) := isOrd_enN _ _
 
-theorem voI_spec (hξ : ξ ∈ voN P R) : voI P R ξ ⊆ R ∧ voI P R ξ ≠ ∅ ∧ IsOD P (voI P R ξ) := mem_voS.1 (enI_mem (isOD_of_mem_voS P R) hξ)
+theorem voI_spec (hξ : ξ ∈ voN P R) : voI P R ξ ⊆ R ∧ voI P R ξ ≠ ∅ ∧ IsOD P (voI P R ξ) :=
+  mem_voS.1 (enI_mem (isOD_of_mem_voS P R) hξ)
 
 /-- Every nonempty subset of `R` that is ordinal definable from `P` has an index. -/
-theorem exists_voI {A : V} (hA : A ⊆ R) (h0 : A ≠ ∅) (h : IsOD P A) : ∃ ξ, ξ ∈ voN P R ∧ voI P R ξ = A := enI_surj (isOD_of_mem_voS P R) (mem_voS.2 ⟨hA, h0, h⟩)
+theorem exists_voI {A : V} (hA : A ⊆ R) (h0 : A ≠ ∅) (h : IsOD P A) :
+    ∃ ξ, ξ ∈ voN P R ∧ voI P R ξ = A := enI_surj (isOD_of_mem_voS P R) (mem_voS.2 ⟨hA, h0, h⟩)
 
-theorem le_voR : Le (voN P R) (voR P R) ξ η ↔ ξ ∈ voN P R ∧ η ∈ voN P R ∧ voI P R ξ ⊆ voI P R η := by
+theorem le_voR : Le (voN P R) (voR P R) ξ η ↔
+    ξ ∈ voN P R ∧ η ∈ voN P R ∧ voI P R ξ ⊆ voI P R η := by
   rw [Le, voR, mem_sep, opair_mem_prod, pfst_opair, psnd_opair]; tauto
 
 theorem mem_voG : ξ ∈ voG P R z ↔ ξ ∈ voN P R ∧ z ∈ voI P R ξ := mem_sep
 
-theorem mem_voE : SetModel.opair (SetModel.opair k m) ξ ∈ voE P R ↔ (k ∈ (omega : V) ∧ m ∈ (omega : V)) ∧ ξ ∈ voN P R ∧ voI P R ξ = sep R fun y => app y k = m := by
-  rw [voE, mem_sep, opair_mem_prod, opair_mem_prod, pfst_opair, psnd_opair, pfst_opair, psnd_opair, and_assoc]
+theorem mem_voE : SetModel.opair (SetModel.opair k m) ξ ∈ voE P R ↔
+    (k ∈ (omega : V) ∧ m ∈ (omega : V)) ∧ ξ ∈ voN P R ∧ voI P R ξ = sep R fun y => app y k = m := by
+  rw [voE, mem_sep, opair_mem_prod, opair_mem_prod, pfst_opair, psnd_opair, pfst_opair,
+    psnd_opair, and_assoc]
 
 /-! ### The forcing notion belongs to the model -/
 
@@ -206,14 +245,17 @@ theorem HD.voN (P R : V) : HD P (voN P R) := .ord (isOrd_voN P R)
 
 /-- **The order belongs to the model `HM P`.** -/
 theorem HD.voR (hR : IsOD P R) : HD P (voR P R) :=
-  .of_subset_prod (isOrd_voN P R) (isOrd_voN P R) (fun _ hw => ((mem_sep).1 hw).1) (IsOD.op₂ (F := fun _ P R => SetModel.voR P R) (by prove_up) (.self P) hR)
+  .of_subset_prod (isOrd_voN P R) (isOrd_voN P R) (fun _ hw => ((mem_sep).1 hw).1)
+    (IsOD.op₂ (F := fun _ P R => SetModel.voR P R) (by prove_up) (.self P) hR)
 
 /-- **The relation that computes the digits belongs to the model `HM P`.** -/
 theorem HD.voE (hR : IsOD P R) : HD P (voE P R) :=
-  .of_subset (IsOD.op₂ (F := fun _ P R => SetModel.voE P R) (by prove_up) (.self P) hR) fun u hu => by
+  .of_subset (IsOD.op₂ (F := fun _ P R => SetModel.voE P R) (by prove_up) (.self P) hR)
+    fun u hu => by
     obtain ⟨w, ξ, hw, hξ, rfl⟩ := mem_prod.1 ((mem_sep).1 hu).1
     obtain ⟨k, m, hk, hm, rfl⟩ := mem_prod.1 hw
-    exact ((HD.ord (isOrd_of_mem_omega hk)).opair (.ord (isOrd_of_mem_omega hm))).opair (.ord ((isOrd_voN P R).mem hξ))
+    exact ((HD.ord (isOrd_of_mem_omega hk)).opair (.ord (isOrd_of_mem_omega hm))).opair
+      (.ord ((isOrd_voN P R).mem hξ))
 
 theorem isPoset_vo (hR : IsOD P R) (h0 : R ≠ ∅) : IsPoset (voN P R) (voR P R) := by
   obtain ⟨ξ, hξ, -⟩ := exists_voI (Subset.refl R) h0 hR
@@ -228,20 +270,31 @@ theorem voG_up (hξ : ξ ∈ voG P R z) (h : Le (voN P R) (voR P R) ξ η) : η 
   obtain ⟨-, h1, h2⟩ := le_voR.1 h
   exact mem_voG.2 ⟨h1, h2 _ (mem_voG.1 hξ).2⟩
 
-theorem voG_dir (hξ : ξ ∈ voG P R z) (hη : η ∈ voG P R z) : ∃ ζ, ζ ∈ voG P R z ∧ Le (voN P R) (voR P R) ζ ξ ∧ Le (voN P R) (voR P R) ζ η := by
+theorem voG_dir (hξ : ξ ∈ voG P R z) (hη : η ∈ voG P R z) :
+    ∃ ζ, ζ ∈ voG P R z ∧ Le (voN P R) (voR P R) ζ ξ ∧ Le (voN P R) (voR P R) ζ η := by
   obtain ⟨h1, h2⟩ := mem_voG.1 hξ
   obtain ⟨h3, h4⟩ := mem_voG.1 hη
   have h5 : z ∈ voI P R ξ ∩ voI P R η := mem_inter.2 ⟨h2, h4⟩
-  obtain ⟨ζ, hζ, h6⟩ := exists_voI (P := P) (R := R) (A := voI P R ξ ∩ voI P R η) (fun x hx => (voI_spec h1).1 x (mem_inter.1 hx).1) (nonempty_iff.2 ⟨z, h5⟩)
-    ((voI_spec h1).2.2.inter (voI_spec h3).2.2)
-  exact ⟨ζ, mem_voG.2 ⟨hζ, h6 ▸ h5⟩, le_voR.2 ⟨hζ, h1, h6 ▸ fun x hx => (mem_inter.1 hx).1⟩, le_voR.2 ⟨hζ, h3, h6 ▸ fun x hx => (mem_inter.1 hx).2⟩⟩
+  obtain ⟨ζ, hζ, h6⟩ :=
+    exists_voI (P := P) (R := R) (A := voI P R ξ ∩ voI P R η)
+      (fun x hx => (voI_spec h1).1 x (mem_inter.1 hx).1) (nonempty_iff.2 ⟨z, h5⟩)
+      ((voI_spec h1).2.2.inter (voI_spec h3).2.2)
+  exact ⟨ζ, mem_voG.2 ⟨hζ, h6 ▸ h5⟩, le_voR.2 ⟨hζ, h1, h6 ▸ fun x hx => (mem_inter.1 hx).1⟩,
+    le_voR.2 ⟨hζ, h3, h6 ▸ fun x hx => (mem_inter.1 hx).2⟩⟩
 
 /-- **The filter of a real of `R` meets every dense set that is ordinal definable from `P`.** -/
-theorem voG_meets (hR : IsOD P R) (hz : z ∈ R) (hD : IsOD P D) (h : ∀ ξ, ξ ∈ voN P R → ∃ η, η ∈ D ∧ Le (voN P R) (voR P R) η ξ) : ∃ ξ, ξ ∈ D ∧ ξ ∈ voG P R z := by
+theorem voG_meets (hR : IsOD P R) (hz : z ∈ R) (hD : IsOD P D)
+    (h : ∀ ξ, ξ ∈ voN P R → ∃ η, η ∈ D ∧ Le (voN P R) (voR P R) η ξ) :
+    ∃ ξ, ξ ∈ D ∧ ξ ∈ voG P R z := by
   by_contra h1
-  have hm : ∀ y, y ∈ sep R (fun y => ∀ ξ, ξ ∈ D → ξ ∉ voG P R y) ↔ y ∈ R ∧ ∀ ξ, ξ ∈ D → ξ ∉ voG P R y := fun y => mem_sep
-  have h2 : IsOD P (sep R fun y => ∀ ξ, ξ ∈ D → ξ ∉ voG P R y) := .op₃ (F := fun _ P R D => sep R fun y => ∀ ξ, ξ ∈ D → ξ ∉ voG P R y) (by prove_up) (.self P) hR hD
-  obtain ⟨ξ, hξ, h3⟩ := exists_voI (fun y hy => ((hm y).1 hy).1) (nonempty_iff.2 ⟨z, (hm z).2 ⟨hz, fun ξ h3 h4 => h1 ⟨ξ, h3, h4⟩⟩⟩) h2
+  have hm : ∀ y, y ∈ sep R (fun y => ∀ ξ, ξ ∈ D → ξ ∉ voG P R y) ↔
+      y ∈ R ∧ ∀ ξ, ξ ∈ D → ξ ∉ voG P R y := fun y => mem_sep
+  have h2 : IsOD P (sep R fun y => ∀ ξ, ξ ∈ D → ξ ∉ voG P R y) :=
+    .op₃ (F := fun _ P R D => sep R fun y => ∀ ξ, ξ ∈ D → ξ ∉ voG P R y) (by prove_up)
+      (.self P) hR hD
+  obtain ⟨ξ, hξ, h3⟩ :=
+    exists_voI (fun y hy => ((hm y).1 hy).1)
+      (nonempty_iff.2 ⟨z, (hm z).2 ⟨hz, fun ξ h3 h4 => h1 ⟨ξ, h3, h4⟩⟩⟩) h2
   obtain ⟨η, hη, h4⟩ := h ξ hξ
   obtain ⟨h5, -, h6⟩ := le_voR.1 h4
   obtain ⟨y, hy⟩ := nonempty_iff.1 (voI_spec h5).2.1
@@ -255,7 +308,8 @@ theorem mem_voG_iff (hR : IsOD P R) (hz : z ∈ R) (hk : k ∈ (omega : V)) (hm 
   · intro h
     have h2 : z ∈ sep R fun y => app y k = m := (h1 z).2 ⟨hz, h⟩
     obtain ⟨ξ, hξ, h3⟩ := exists_voI (P := P) (fun y hy => ((h1 y).1 hy).1) (nonempty_iff.2 ⟨z, h2⟩)
-      (.op₃ (F := fun _ R k m => sep R fun y => app y k = m) (by prove_up) hR (.ord (isOrd_of_mem_omega hk)) (.ord (isOrd_of_mem_omega hm)))
+      (.op₃ (F := fun _ R k m => sep R fun y => app y k = m) (by prove_up) hR
+        (.ord (isOrd_of_mem_omega hk)) (.ord (isOrd_of_mem_omega hm)))
     exact ⟨ξ, mem_voG.2 ⟨hξ, h3 ▸ h2⟩, mem_voE.2 ⟨⟨hk, hm⟩, hξ, h3⟩⟩
   · rintro ⟨ξ, hξ, h2⟩
     exact ((h1 z).1 ((mem_voE.1 h2).2.2 ▸ (mem_voG.1 hξ).2)).2
@@ -264,7 +318,8 @@ theorem mem_voG_iff (hR : IsOD P R) (hz : z ∈ R) (hk : k ∈ (omega : V)) (hm 
 
 theorem HM.le_iff {A B x y : HM P} : Le (A : V) (B : V) (x : V) (y : V) ↔ Le A B x y := by
   have h : ∀ {u v : HM P}, (u : V) ∈ (v : V) ↔ u ∈ v := SetModel.coe_mem_coe
-  have h1 : ((SetModel.opair x y : HM P) : V) = SetModel.opair (x : V) (y : V) := (HM.emb P).map_opair x y
+  have h1 : ((SetModel.opair x y : HM P) : V) = SetModel.opair (x : V) (y : V) :=
+    (HM.emb P).map_opair x y
   rw [Le, Le, ← h1, h, h, h]
 
 /-- The forcing notion in the model `HM P`. -/
@@ -273,11 +328,13 @@ noncomputable def voF (hR : IsOD P R) (h0 : R ≠ ∅) : ForcingNotion (HM P) wh
   R := ⟨SetModel.voR P R, .voR hR⟩
   isPoset := by
     obtain ⟨⟨ξ, hξ⟩, h1, h2⟩ := isPoset_vo hR h0
-    exact ⟨⟨⟨ξ, .ord ((isOrd_voN P R).mem hξ)⟩, SetModel.coe_mem_coe.1 hξ⟩, fun p hp => HM.le_iff.1 (h1 p (SetModel.coe_mem_coe.2 hp)),
-      fun p q r hpq hqr => HM.le_iff.1 (h2 p q r (HM.le_iff.2 hpq) (HM.le_iff.2 hqr))⟩
+    exact ⟨⟨⟨ξ, .ord ((isOrd_voN P R).mem hξ)⟩, SetModel.coe_mem_coe.1 hξ⟩,
+      fun p hp => HM.le_iff.1 (h1 p (SetModel.coe_mem_coe.2 hp)), fun p q r hpq hqr =>
+        HM.le_iff.1 (h2 p q r (HM.le_iff.2 hpq) (HM.le_iff.2 hqr))⟩
 
 /-- **Every real of `R` is generic over `HM P`.** -/
-noncomputable def voGen (hR : IsOD P R) (hz : z ∈ R) : Generic (voF hR (nonempty_iff.2 ⟨z, hz⟩)) where
+noncomputable def voGen (hR : IsOD P R) (hz : z ∈ R) :
+    Generic (voF hR (nonempty_iff.2 ⟨z, hz⟩)) where
   carrier := {ξ | (ξ : V) ∈ voG P R z}
   mem_P := fun h => SetModel.coe_mem_coe.1 (mem_voG.1 h).1
   up := fun h h' => voG_up h (HM.le_iff.2 h')
@@ -286,20 +343,24 @@ noncomputable def voGen (hR : IsOD P R) (hz : z ∈ R) : Generic (voF hR (nonemp
     have h4 : HD P ζ := .ord ((isOrd_voN P R).mem h2.1)
     exact ⟨⟨ζ, h4⟩, h1, HM.le_iff.1 h2, HM.le_iff.1 h3⟩
   meets := fun D h => by
-    obtain ⟨ξ, h1, h2⟩ := voG_meets hR hz D.2.isOD fun ξ hξ => by
+    obtain ⟨ξ, h1, h2⟩ := voG_meets hR hz D.property.isOD fun ξ hξ => by
       obtain ⟨η, h1, h2⟩ := h ⟨ξ, .ord ((isOrd_voN P R).mem hξ)⟩ (SetModel.coe_mem_coe.1 hξ)
       exact ⟨η, SetModel.coe_mem_coe.2 h1, HM.le_iff.2 h2⟩
-    exact ⟨⟨ξ, D.2.mem h1⟩, SetModel.coe_mem_coe.1 h1, h2⟩
+    exact ⟨⟨ξ, D.property.mem h1⟩, SetModel.coe_mem_coe.1 h1, h2⟩
 
-theorem mem_voGen {hR : IsOD P R} {hz : z ∈ R} {ξ : HM P} : ξ ∈ voGen hR hz ↔ (ξ : V) ∈ voG P R z := Iff.rfl
+theorem mem_voGen {hR : IsOD P R} {hz : z ∈ R} {ξ : HM P} : ξ ∈ voGen hR hz ↔ (ξ : V) ∈ voG P R z :=
+  Iff.rfl
 
 /-! ### Countability -/
 
 /-- **Under AD the forcing notion is countable** if `R` is countable. -/
-theorem AD.voN_mem_omega1 {κ : V} (h : AD V) (hκ : IsOmega1 κ) (hR : R ≼ᶜ omega) (P : V) : voN P R ∈ κ := by
+theorem AD.voN_mem_omega1 {κ : V} (h : AD V) (hκ : IsOmega1 κ) (hR : R ≼ᶜ omega) (P : V) :
+    voN P R ∈ κ := by
   refine (hκ.2 _).2 ⟨isOrd_voN P R, (enN_leC (isOD_of_mem_voS P R)).trans ?_⟩
   obtain ⟨α, hα, h1⟩ := exists_leC_ord_of_isOD (isOD_of_mem_voS P R)
-  exact h.countable_of_leC_ord ((leC_of_subset fun A hA => mem_power.2 (mem_voS.1 hA).1).trans ((power_leC hR).trans power_omega_leC_Rl)) hα h1
+  exact h.countable_of_leC_ord
+    ((leC_of_subset fun A hA => mem_power.2 (mem_voS.1 hA).1).trans
+      ((power_leC hR).trans power_omega_leC_Rl)) hα h1
 
 end Vopenka
 
@@ -309,12 +370,15 @@ section Degrees
 
 variable {Y p q d i κ : V}
 
-/-- The set of the reals of `H_d` is ordinal definable from `Y` and a sequence with the entry `d`. -/
+/-- The set of the reals of `H_d` is ordinal definable from `Y` and a sequence with the entry `d`.
+-/
 theorem isOD_Rd_app (Y : V) (hi : i ∈ (omega : V)) : IsOD (opair Y p) (Rd Y (app p i)) :=
-  .op₂ (F := fun _ Y d => Rd Y d) (by prove_up) (.of_opair_left (.self Y)) (.app (.of_opair_right (.self p)) (.ord (isOrd_of_mem_omega hi)))
+  .op₂ (F := fun _ Y d => Rd Y d) (by prove_up) (.of_opair_left (.self Y))
+    (.app (.of_opair_right (.self p)) (.ord (isOrd_of_mem_omega hi)))
 
 /-- The set of the reals of `H_d` is ordinal definable from `Y` and `q ⌢ d`. -/
-theorem isOD_Rd_snoc (hq : q ∈ FinSeq (𝔻 Y)) (hd : d ∈ 𝔻 Y) : IsOD (opair Y (snoc q d)) (Rd Y d) := by
+theorem isOD_Rd_snoc (hq : q ∈ FinSeq (𝔻 Y)) (hd : d ∈ 𝔻 Y) :
+    IsOD (opair Y (snoc q d)) (Rd Y d) := by
   obtain ⟨k, hk, hq'⟩ := mem_FinSeq.1 hq
   have h := isOD_Rd_app (p := snoc q d) Y hk
   rwa [app_snoc_last hq' hd] at h
@@ -324,7 +388,8 @@ theorem Rd_ne_empty (hd : d ∈ 𝔻 Y) : Rd Y d ≠ ∅ := by
   exact nonempty_iff.2 ⟨x, subset_Rd hd x hx⟩
 
 /-- **The forcing notion of the reals of `H_d` is countable** under AD. -/
-theorem AD.voN_Rd_mem_omega1 (h : AD V) (hκ : IsOmega1 κ) (P Y d : V) : voN P (Rd Y d) ∈ κ := h.voN_mem_omega1 hκ (h.countable_Rd Y d) P
+theorem AD.voN_Rd_mem_omega1 (h : AD V) (hκ : IsOmega1 κ) (P Y d : V) : voN P (Rd Y d) ∈ κ :=
+  h.voN_mem_omega1 hκ (h.countable_Rd Y d) P
 
 end Degrees
 
