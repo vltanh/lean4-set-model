@@ -2,11 +2,15 @@
 
 Works cited in the README and in the module docstrings.
 
+- J. Bagaria, M. Magidor, *On ω₁-strongly compact cardinals*, J. Symbolic Logic 79 (2014) 266–278.
 - K. J. Devlin, *Constructibility*, Perspectives in Mathematical Logic, Springer (1984).
   https://doi.org/10.1017/9781316717219 (reissue, Cambridge University Press, 2017)
+- P. Erdős, A. Hajnal, *On a problem of B. Jónsson*, Bull. Acad. Polon. Sci. 14 (1966) 19–23.
 - Q. Feng, M. Magidor, W. H. Woodin, *Universally Baire sets of reals*, in: Set Theory of the
   Continuum, Math. Sci. Res. Inst. Publ. 26, Springer (1992) 203–242.
   https://doi.org/10.1007/978-1-4613-9754-0_15
+- F. Galvin, K. Prikry, *Infinitary Jonsson algebras and partition relations*, Algebra Universalis 6
+  (1976) 367–376.
 - G. Goldberg, D. Hathaway, *On (Σ²₁)^{uB} absoluteness between V and HOD*, preprint (2025).
   https://arxiv.org/abs/2505.01393
 - T. Jech, *Set Theory*, third millennium edition, Springer Monographs in Mathematics (2003).
@@ -33,6 +37,8 @@ Works cited in the README and in the module docstrings.
   Math. 533, Amer. Math. Soc. (2011) 71–105. https://doi.org/10.1090/conm/533/10504
 - P. Koellner, W. H. Woodin, *Large cardinals from determinacy*, in: Handbook of Set Theory, Springer
   (2010) 1951–2119. https://doi.org/10.1007/978-1-4020-5764-9_24
+- K. Kunen, *Elementary embeddings and infinitary combinatorics*, J. Symbolic Logic 36 (1971)
+  407–413.
 - K. Kunen, *Set Theory: An Introduction to Independence Proofs*, North-Holland (1980).
 - P. B. Larson, *Six lectures on the stationary tower*, lecture notes (2012).
   https://paulblarson.github.io/toronto_tower.pdf
@@ -64,6 +70,8 @@ Works cited in the README and in the module docstrings.
 - K. Prikry, *Changing measurable into accessible cardinals*, Dissertationes Math. 68 (1970).
 - D. S. Scott, *Measurable cardinals and constructible sets*, Bull. Acad. Polon. Sci. 9 (1961)
   521–524. https://doi.org/10.1142/9789812564894_0020 (reprint, 2003)
+- R. M. Solovay, *Real-valued measurable cardinals*, in: Axiomatic Set Theory, Proc. Sympos. Pure
+  Math. 13, Part I, Amer. Math. Soc. (1971) 397–428.
 - R. M. Solovay, *The independence of DC from AD*, in: Cabal Seminar 76–77, Lecture Notes in Math.
   689, Springer (1978) 171–183. https://doi.org/10.1007/bfb0069299
 - J. R. Steel, *The derived model theorem*, in: Logic Colloquium 2006, Lecture Notes in Logic 32,

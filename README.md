@@ -8,7 +8,8 @@ A Lean 4 library of set theory inside first-order models of ZF and ZFC, on Mathl
   formula defines in all models;
 - ordinals, cardinals, elementary submodels, the constructible models `L(X)`, and the hereditarily
   ordinal definable sets;
-- Woodin, supercompact and extendible cardinals;
+- Woodin, supercompact, strongly compact and extendible cardinals;
+- elementary embeddings of the universe and of its rank-initial segments, and Kunen's inconsistency;
 - forcing: generic extensions, two-step iterations, quotients, the Levy collapse, Prikry forcing;
 - stationary towers and their generic ultrapowers;
 - universally Baire sets of reals;
@@ -76,6 +77,19 @@ Names are in the namespace [`SetModel`](SetModel).
 | [`IsSupercompact.exists_reflection`](SetModel/SetTheory/Magidor.lean#L150) | Magidor's reflection of supercompactness |
 | [`IsSupercompact.exists_isWoodin`](SetModel/SetTheory/WoodinLimit.lean#L70) | a supercompact cardinal is a limit of Woodin cardinals |
 | [`IsWoodin.exists_strongEmb`](SetModel/SetTheory/WoodinEmbeddings.lean#L438) | the strong embeddings of a Woodin cardinal |
+
+### Elementary embeddings
+
+`V` is a model of ZFC. An embedding of the universe goes to a transitive class that is definable with
+parameters.
+
+| Lean | Statement |
+| --- | --- |
+| [`IsEmbedding.isZFC`](SetModel/Embeddings/ClassEmbeddings.lean#L60) | the target of an elementary embedding of the universe is a model of ZFC |
+| `los`, [`isEmbedding_ultrapower`](SetModel/Embeddings/CompleteUltrapower.lean#L523) | Łoś's theorem and the elementary embedding for the ultrapower of the universe by an `ω₁`-complete ultrafilter |
+| [`kunen_inconsistency`](SetModel/Embeddings/KunenInconsistency.lean#L136) | there is no nontrivial elementary embedding of `V_{α+2}` in itself (Kunen) |
+| [`IsStationary.fodor`](SetModel/Embeddings/StationarySets.lean#L72) | Fodor's lemma |
+| [`solovay_splitting`](SetModel/Embeddings/Splitting.lean#L188) | if an uncountable regular cardinal `κ` is a successor cardinal in `HOD_{Y}`, then `HOD_{Y}` has a partition of `κ ∩ cof(ω)` into `κ` many stationary sets (Solovay) |
 
 ### Forcing
 
@@ -208,6 +222,7 @@ Full references are in [docs/REFERENCES.md](docs/REFERENCES.md).
 
 | Result | Origin | Later work |
 | --- | --- | --- |
+| No elementary embedding of `V_{α+2}` in itself | Kunen 1971 | |
 | Games on homogeneous sets, the cone measure | Martin 1968, 1970 | |
 | Universally Baire sets from systems of measures | Martin and Solovay 1969 | Feng, Magidor and Woodin 1992: the universally Baire sets and their characterization by trees |
 | Homogeneous trees below a Woodin cardinal | Martin and Steel 1989 | Neeman 2010: an exposition by iterated ultrapowers |
@@ -255,6 +270,7 @@ the code are checked with `python3 scripts/linkify_docs.py --check`.
 | Directory | Contents |
 | --- | --- |
 | [`SetModel/SetTheory/`](SetModel/SetTheory) | the axioms, definability, ordinals and cardinals, `L(X)`, elementary submodels, large cardinals |
+| [`SetModel/Embeddings/`](SetModel/Embeddings) | cofinality and stationary sets, cardinals of inner models, elementary embeddings of the universe, of rank-initial segments and with a predicate, strongly compact cardinals |
 | [`SetModel/Forcing/`](SetModel/Forcing) | forcing |
 | [`SetModel/Ultrapower/`](SetModel/Ultrapower), [`SetModel/StationaryTower/`](SetModel/StationaryTower) | tower ultrafilters and stationary towers |
 | [`SetModel/UniversallyBaire/`](SetModel/UniversallyBaire) | universally Baire sets, trees and systems of measures |
