@@ -93,12 +93,6 @@ theorem exists_zip {a b : V} (ha : IsFunc a l A) (hb : IsFunc b l B) :
   exact ⟨_, hy, (isFunc_fsq hy).ext ha fun j hj => by rw [app_fsq hy hj, h j hj, pfst_opair],
     (isFunc_snq hy).ext hb fun j hj => by rw [app_snq hy hj, h j hj, psnd_opair]⟩
 
-theorem empty_mem_succ {k : V} (hk : k ∈ (omega : V)) : (∅ : V) ∈ succ k := by
-  rcases omega_cases hk with rfl | ⟨j, hj, rfl⟩
-  · exact mem_succ.2 (.inr rfl)
-  · exact mem_succ.2 (.inl ((isOrd_empty.mem_succ_iff (isOrd_of_mem_omega hj)).2 fun z hz =>
-      (notMem_empty z hz).elim))
-
 /-- A sequence is a branch if its proper initial segments of positive length are in the tree. -/
 theorem IsTreeOn.mem_proj_of_succ {T Y Z x b : V} (hT : IsTreeOn T Y) (hx : IsFunc x omega omega)
     (hb : IsFunc b omega Z)

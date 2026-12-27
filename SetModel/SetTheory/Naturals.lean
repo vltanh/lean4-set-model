@@ -83,6 +83,10 @@ section Closure
 
 variable [IsZF V]
 
+theorem empty_mem_succ {n : V} (hn : n ∈ (omega : V)) : (∅ : V) ∈ succ n :=
+  omega_induction (P := fun m => (∅ : V) ∈ succ m) (by prove_def) (mem_succ.2 (.inr rfl))
+    (fun _ _ ih => mem_succ.2 (.inl ih)) hn
+
 /-- `t` is the `n`th iterated union of `{x}`, as witnessed by a set `f` of pairs. -/
 def IterUnion (x n t : V) : Prop :=
   ∃ f : V, opair n t ∈ f ∧ ∀ m u, opair m u ∈ f →

@@ -40,16 +40,12 @@ def IsPrepend (t y s n : V) : Prop :=
     (hh : DT h) (hk : DT k) : DP fun c => IsPrepend (f c) (g c) (h c) (k c) := by
   unfold IsPrepend; prove_def
 
-theorem isFunc_empty (M : V) : IsFunc (∅ : V) ∅ M :=
+theorem isFunc_empty_empty (M : V) : IsFunc (∅ : V) ∅ M :=
   ⟨fun _ h => (notMem_empty _ h).elim, fun _ h => (notMem_empty _ h).elim⟩
 
 theorem app_eq_empty {F x : V} (h : x ∉ dom F) : app F x = ∅ := eq_empty_iff.2 fun z hz => by
   obtain ⟨y, hy, -⟩ := mem_app.1 hz
   exact h (mem_dom.2 ⟨y, hy⟩)
-
-theorem empty_mem_succ_of_mem_omega {n : V} (hn : n ∈ (omega : V)) : ∅ ∈ succ n :=
-  isOrd_empty.mem_of_subset_of_mem (isOrd_of_mem_omega hn).succ
-    (fun z hz => (notMem_empty z hz).elim) (mem_succ.2 (.inr rfl))
 
 theorem succ_mem_succ_of_mem_nat {n i : V} (hn : n ∈ (omega : V)) (hi : i ∈ n) :
     succ i ∈ succ n := by
@@ -64,7 +60,7 @@ theorem succ_mem_succ_of_mem_nat {n i : V} (hn : n ∈ (omega : V)) (hi : i ∈ 
 theorem IsPrepend.snoc {t y s n M x : V} (h : IsPrepend t y s n) (hn : n ∈ (omega : V))
     (hs : IsFunc s n M) (ht : IsFunc t (succ n) M) (hx : x ∈ M) :
     IsPrepend (SetModel.snoc t x) y (SetModel.snoc s x) (succ n) := by
-  refine ⟨(app_snoc_of_mem ht hx (empty_mem_succ_of_mem_omega hn)).trans h.1, fun i hi => ?_⟩
+  refine ⟨(app_snoc_of_mem ht hx (empty_mem_succ hn)).trans h.1, fun i hi => ?_⟩
   rcases mem_succ.1 hi with hi | rfl
   · rw [app_snoc_of_mem ht hx (succ_mem_succ_of_mem_nat hn hi), app_snoc_of_mem hs hx hi, h.2 i hi]
   · rw [app_snoc_last ht hx, app_snoc_last hs hx]
@@ -75,8 +71,8 @@ theorem exists_prepend {M y s n : V} (hs : s ∈ FinSeq M) (hf : IsFunc s n M) (
       ∃ t, IsFunc t (succ k) M ∧ IsPrepend t y s k := by
     refine FinSeq_induction (M := M) (Q := fun s => ∃ k, k ∈ (omega : V) ∧ IsFunc s k M ∧
       ∃ t, IsFunc t (succ k) M ∧ IsPrepend t y s k) ?_ (fun s x hx ih => ?_) hs
-    · exact ⟨∅, empty_mem_omega, isFunc_empty M, _, isFunc_snoc (isFunc_empty M) hy,
-        app_snoc_last (isFunc_empty M) hy, fun i hi => (notMem_empty i hi).elim⟩
+    · exact ⟨∅, empty_mem_omega, isFunc_empty_empty M, _, isFunc_snoc (isFunc_empty_empty M) hy,
+        app_snoc_last (isFunc_empty_empty M) hy, fun i hi => (notMem_empty i hi).elim⟩
     · obtain ⟨k, hk, hs, t, ht, h⟩ := ih
       exact ⟨_, succ_mem_omega hk, isFunc_snoc hs hx, _, isFunc_snoc ht hx, h.snoc hk hs ht hx⟩
   obtain rfl : k = n := hk'.dom_eq.symm.trans hf.dom_eq
@@ -246,7 +242,7 @@ theorem exists_code_bound (c : V) : ∀ n, n ∈ (omega : V) →
             (x ∈ a → snoc t x ∈ SatP M P d')) := fun x hx => by
         have h6 := hF (succ_mem_omega hn1) (isFunc_snoc ht hx)
         rw [mem_SatP_imp h6, mem_SatP_mem h6, app_snoc_last ht hx,
-          app_snoc_of_mem ht hx (empty_mem_succ_of_mem_omega hn), h.1]
+          app_snoc_of_mem ht hx (empty_mem_succ hn), h.1]
       constructor
       · intro h7 x hx
         obtain ⟨hxM, hxa⟩ := mem_inter.1 hx
@@ -273,7 +269,7 @@ theorem exists_code_bound (c : V) : ∀ n, n ∈ (omega : V) →
 theorem IsPrepend.cmp {t y s n X M j j' : V} (h : IsPrepend t y s n) (hn : n ∈ (omega : V))
     (hs : IsFunc s n X) (ht : IsFunc t (succ n) M) (hj' : ∀ i, i ∈ n → app j' (app s i) =
       app j (app s i)) : IsPrepend (SetModel.cmp j t) (app j y) (SetModel.cmp j' s) n := by
-  refine ⟨by rw [app_cmp ht (empty_mem_succ_of_mem_omega hn), h.1], fun i hi => ?_⟩
+  refine ⟨by rw [app_cmp ht (empty_mem_succ hn), h.1], fun i hi => ?_⟩
   rw [app_cmp ht (succ_mem_succ_of_mem_nat hn hi), app_cmp hs hi, h.2 i hi, hj' i hi]
 
 /-- An elementary submodel `X` of `M` is an elementary submodel of `(M, y)`, if `y ∈ X`. -/
