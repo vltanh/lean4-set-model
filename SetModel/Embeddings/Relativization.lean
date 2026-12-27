@@ -297,7 +297,7 @@ theorem IsElemEmb.isElemEmbP {j X M y : V} (h : IsElemEmb j X M) (h0 : ∅ ∈ X
   have h3 := hts.cmp (j := j) hn hf ht fun _ _ => rfl
   rw [hjy] at h3
   rw [← h2 X y s t n hn h0 hf ht hts, h.2 c' (h1 hc) t (mem_FinSeq.2 ⟨_, succ_mem_omega hn, ht⟩),
-    h2 M y _ _ n hn h0' (isFunc_cmp h.1 hf) (isFunc_cmp h.1 ht) h3,
+    h2 M y _ _ n hn h0' (IsFunc.comp h.1 hf) (IsFunc.comp h.1 ht) h3,
     show M ∩ y = y from ext fun z => mem_inter.trans (and_iff_right_of_imp (hyM z))]
 
 section Bound
@@ -342,8 +342,8 @@ theorem IsElemEmbP.restrict (h : IsElemEmbP j X (X ∩ P) M P) (hja : app j a = 
     app_lam (hf.app_mem hi)
   rw [hja] at h5
   have h3 := h2 X (X ∩ P) a s t (mem_inter.2 ⟨h0, h0a⟩) hf ht hts
-  have h4 := h2 M P a _ _ (by rwa [hMa]) (by rw [hMa]; exact isFunc_cmp hj hf)
-    (isFunc_cmp h.1 ht) h5
+  have h4 := h2 M P a _ _ (by rwa [hMa]) (by rw [hMa]; exact IsFunc.comp hj hf)
+    (IsFunc.comp h.1 ht) h5
   rw [hMa, haP] at h4
   rw [show X ∩ a ∩ (X ∩ P) = X ∩ a ∩ P from ext fun z => by simp only [mem_inter]; tauto] at h3
   rw [← h3, ← h4, h.2 c' (h1 hc) t (mem_FinSeq.2 ⟨_, succ_mem_omega hn, ht⟩)]

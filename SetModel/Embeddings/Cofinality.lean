@@ -104,28 +104,6 @@ section ZFC
 
 variable {V : Type u} [L.Structure V]
 
-/-- An infinite cardinal is a limit ordinal. -/
-theorem IsCard.isLim [IsZFC V] {κ : V} (hκ : IsCard κ) (h : omega ⊆ κ) :
-    IsLim κ := by
-  refine ⟨hκ.1, ⟨∅, h _ empty_mem_omega⟩, fun α hα => ?_⟩
-  rcases (hκ.1.mem hα).succ.trichotomy hκ.1 with h1 | h1 | h1
-  · exact h1
-  · exfalso
-    have hαO := hκ.1.mem hα
-    have hωα : omega ⊆ α := (isOrd_omega.subset_iff hαO).2 (by
-      have h2 := (isOrd_omega.subset_iff hκ.1).1 h
-      rw [← h1] at h2
-      rcases h2 with h2 | h2
-      · exact (mem_succ.1 h2)
-      · exact (mem_irrefl (omega : V) (by
-          conv_rhs => rw [h2]
-          exact h2 ▸ isLim_omega.2.2 α (h2 ▸ mem_succ.2 (.inr rfl)))).elim)
-    refine hκ.2 α hα (h1 ▸ (succ_leC_square (hωα _ empty_mem_omega)
-      (hωα _ (succ_mem_omega empty_mem_omega))).trans (square_leC (leC_of_subset hωα)))
-  · rcases mem_succ.1 h1 with h2 | rfl
-    · exact (mem_asymm h2 hα).elim
-    · exact (mem_irrefl _ hα).elim
-
 /-- An uncountable regular cardinal has no cofinal subset of smaller size. -/
 theorem IsReg.not_cofinal [IsZF V] {κ a : V} (hκ : IsReg κ) (hω : omega ∈ κ)
     (ha : a ⊆ κ) (h : SizeLt a κ) : ¬ ∀ α, α ∈ κ → ∃ β, β ∈ a ∧ α ∈ β := fun hcof => by

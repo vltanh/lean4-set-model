@@ -69,7 +69,7 @@ import all SetModel.Determinacy.Wadge
 import all SetModel.Determinacy.WadgeDeterminacy
 import all SetModel.Determinacy.WadgeOrder
 import all SetModel.Determinacy.WeakHomogeneity
-import all SetModel.Embeddings.Bijections
+import all SetModel.SetTheory.Bijections
 import all SetModel.Embeddings.ClassEmbeddings
 import all SetModel.Embeddings.Cofinality
 import all SetModel.Embeddings.CompleteUltrapower

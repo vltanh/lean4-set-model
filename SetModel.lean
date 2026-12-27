@@ -65,7 +65,7 @@ public import SetModel.Determinacy.Wadge
 public import SetModel.Determinacy.WadgeDeterminacy
 public import SetModel.Determinacy.WadgeOrder
 public import SetModel.Determinacy.WeakHomogeneity
-public import SetModel.Embeddings.Bijections
+public import SetModel.SetTheory.Bijections
 public import SetModel.Embeddings.ClassEmbeddings
 public import SetModel.Embeddings.Cofinality
 public import SetModel.Embeddings.CompleteUltrapower

@@ -296,20 +296,6 @@ theorem exists_code_satP (c : V) : ∃ c', (c ∈ Vs (omega : V) → c' ∈ Vs (
     · exact h4 ⟨a, h⟩
     · exact notMem_empty _ h
 
-theorem isFunc_cmp {j M N s k : V} (hj : IsFunc j M N) (hs : IsFunc s k M) :
-    IsFunc (cmp j s) k N := by
-  rw [SetModel.cmp, hs.dom_eq]
-  exact (isFn_lam _).isFunc fun i hi => by rw [app_lam hi]; exact hj.app_mem (hs.app_mem hi)
-
-theorem app_cmp {j M s k i : V} (hs : IsFunc s k M) (hi : i ∈ k) :
-    app (cmp j s) i = app j (app s i) := by
-  rw [SetModel.cmp, hs.dom_eq, app_lam hi]
-
-theorem cmp_mem_FinSeq {j M N s : V} (hj : IsFunc j M N) (hs : s ∈ FinSeq M) :
-    cmp j s ∈ FinSeq N := by
-  obtain ⟨k, hk, h⟩ := mem_FinSeq.1 hs
-  exact mem_FinSeq.2 ⟨k, hk, isFunc_cmp hj h⟩
-
 /-- An elementary submodel of a structure with a predicate is an elementary submodel of its reduct
 to the language of set theory. -/
 theorem IsElemSubP.isElemSub {X M P : V} (h : IsElemSubP X M P) : IsElemSub X M := by
@@ -325,7 +311,7 @@ reducts to the language of set theory. -/
 theorem IsElemEmbP.isElemEmb {j M P N Q : V} (h : IsElemEmbP j M P N Q) : IsElemEmb j M N := by
   refine ⟨h.1, fun c hc s hs => ?_⟩
   obtain ⟨c', h1, h2⟩ := exists_code_sat c
-  rw [← h2 M P s hs, ← h2 N Q _ (cmp_mem_FinSeq h.1 hs), h.2 c' (h1 hc) s hs]
+  rw [← h2 M P s hs, ← h2 N Q _ (IsFunc.comp_mem_FinSeq h.1 hs), h.2 c' (h1 hc) s hs]
 
 /-- Elementary submodels for the language of set theory are elementary submodels for the empty
 predicate. -/
@@ -344,7 +330,7 @@ theorem IsElemEmb.isElemEmbP_empty {j M N : V} (h : IsElemEmb j M N) :
     IsElemEmbP j M ∅ N ∅ := by
   refine ⟨h.1, fun c hc s hs => ?_⟩
   obtain ⟨c', h1, h2⟩ := exists_code_satP c
-  rw [← h2 M s hs, ← h2 N _ (cmp_mem_FinSeq h.1 hs), h.2 c' (h1 hc) s hs]
+  rw [← h2 M s hs, ← h2 N _ (IsFunc.comp_mem_FinSeq h.1 hs), h.2 c' (h1 hc) s hs]
 
 /-! ### The predicate as an element -/
 
@@ -440,7 +426,7 @@ theorem IsElemEmbP.app_pred {j : V} (h : IsElemEmbP j X (X ∩ P) M P) (hM : IsT
   have h1 : cmp j (snoc ∅ P) = snoc ∅ (app j P) := by
     have h0' : IsFunc (∅ : V) ∅ M := ⟨fun _ h => (notMem_empty _ h).elim,
       fun _ h => (notMem_empty _ h).elim⟩
-    refine (isFunc_cmp h.1 (isFunc_snoc h0 hPX)).ext (isFunc_snoc h0' hjP) fun i hi => ?_
+    refine (IsFunc.comp h.1 (isFunc_snoc h0 hPX)).ext (isFunc_snoc h0' hjP) fun i hi => ?_
     rw [app_cmp (isFunc_snoc h0 hPX) hi]
     obtain rfl : i = ∅ := by simpa using hi
     rw [app_snoc_last h0 hPX, app_snoc_last h0' hjP]

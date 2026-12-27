@@ -33,6 +33,28 @@ noncomputable def cmp (j s : V) : V := lam (dom s) fun i => app j (app s i)
     DT fun c => cmp (f c) (g c) := by
   unfold SetModel.cmp; prove_def
 
+theorem isFn_cmp {j s k A : V} (hs : IsFunc s k A) : IsFn (cmp j s) k := by
+  rw [SetModel.cmp, hs.dom_eq]; exact isFn_lam k
+
+theorem app_cmp {j s k A i : V} (hs : IsFunc s k A) (hi : i ∈ k) :
+    app (cmp j s) i = app j (app s i) := by
+  rw [SetModel.cmp, hs.dom_eq, app_lam hi]
+
+theorem isFunc_cmp {j s k A B : V} (hs : IsFunc s k A) (hj : ∀ a, a ∈ A → app j a ∈ B) :
+    IsFunc (cmp j s) k B :=
+  (isFn_cmp hs).isFunc fun i hi => by rw [app_cmp hs hi]; exact hj _ (hs.app_mem hi)
+
+theorem IsFunc.comp {j s k A B : V} (hj : IsFunc j A B) (hs : IsFunc s k A) :
+    IsFunc (cmp j s) k B := isFunc_cmp hs fun _ => hj.app_mem
+
+theorem cmp_mem_FinSeq {j s A B : V} (hs : s ∈ FinSeq A) (hj : ∀ a, a ∈ A → app j a ∈ B) :
+    cmp j s ∈ FinSeq B := by
+  obtain ⟨k, hk, h⟩ := mem_FinSeq.1 hs
+  exact mem_FinSeq.2 ⟨k, hk, isFunc_cmp h hj⟩
+
+theorem IsFunc.comp_mem_FinSeq {j s A B : V} (hj : IsFunc j A B) (hs : s ∈ FinSeq A) :
+    cmp j s ∈ FinSeq B := cmp_mem_FinSeq hs fun _ => hj.app_mem
+
 /-- `j` is an elementary embedding of `(M, ∈)` in `(N, ∈)`. -/
 def IsElemEmb (j M N : V) : Prop :=
   IsFunc j M N ∧ ∀ c, c ∈ Vs (omega : V) → ∀ s, s ∈ FinSeq M → (s ∈ Sat M c ↔ cmp j s ∈ Sat N c)
